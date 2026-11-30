@@ -259,6 +259,33 @@ def gpu_section(data: dict) -> None:
     data["gpu"] = g
 
 
+def exchange_section(data: dict) -> None:
+    """Feature exchange / stereo blending study (benchmarks/results_exchange/summary.json) and the
+    OIDN comparison (benchmarks/results/oidn_comparison: summary.csv + img/ crops), if present."""
+    src = ROOT / "benchmarks/results_exchange/summary.json"
+    if src.exists():
+        data["exchange"] = json.loads(src.read_text())
+    else:
+        data.pop("exchange", None)
+    oidn = RESULTS_DIR / "oidn_comparison"
+    if not (oidn / "summary.csv").exists():
+        data.pop("oidn", None)
+        return
+    with open(oidn / "summary.csv") as f:
+        rows = [{k: (v if k == "method" else float(v)) for k, v in r.items()} for r in csv.DictReader(f)]
+    crops = []
+    if (oidn / "img/crops.json").exists():
+        IMG.mkdir(parents=True, exist_ok=True)
+        for c in json.loads((oidn / "img/crops.json").read_text()):
+            stem = f"{c['scene']}_{c['spp']}"
+            imgs = {}
+            for k in ("input", "oidn", "ours", "reference", "oidn_diff", "ours_diff", "reference_diff"):
+                (IMG / f"oidn_{stem}_{k}.jpg").write_bytes((oidn / f"img/{stem}_{k}.jpg").read_bytes())
+                imgs[k] = f"img/oidn_{stem}_{k}.jpg"
+            crops.append({**c, "img": imgs})
+    data["oidn"] = {"rows": rows, "crops": crops, "version": "2.5.1"}
+
+
 def write_pages(data: dict) -> None:
     """index.html is a standalone page for offline use; artifact.html is the same body without the skeleton."""
     body = (ROOT / "scripts/demo_template.html").read_text()
@@ -271,15 +298,15 @@ def write_pages(data: dict) -> None:
 
 def main() -> None:
     # --pages-only: reuse the numbers and images of the last full build (data.json) and only
-    # refresh the GPU results and the HTML. Use it after editing the template.
+    # refresh the GPU, exchange and OIDN results and the HTML. Use it after editing the template.
     if "--pages-only" in sys.argv[1:]:
         data = json.loads((SITE / "data.json").read_text())
         data["generated"] = time.strftime("%d %b %Y")
-        sections = (gpu_section,)
+        sections = (gpu_section, exchange_section)
     else:
         data = {"generated": time.strftime("%d %b %Y")}
         sections = (path_tracer_section, rendering_section, stereo_views_section, stereo_section, dataset_section,
-                    denoiser_section, pipeline_section, gpu_section)
+                    denoiser_section, pipeline_section, gpu_section, exchange_section)
     for section in sections:
         section(data)
         print(f"done: {section.__name__}", flush=True)

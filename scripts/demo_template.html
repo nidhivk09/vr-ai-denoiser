@@ -271,6 +271,25 @@ tr.grp td { border-top: 1px solid var(--dim); }
 #tip.on { opacity: 1; } #tip b { display: block; font-weight: 500; color: var(--glow); margin-bottom: 2px; } #tip span { color: var(--dim); }
 .pt { cursor: default; } .pt:focus-visible { outline: none; }
 .findings.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ---------- exchange + OIDN ---------- */
+:root { --x1: #7ad79a; --x2: #8f7fe0; --x3: #5b606c; --bl: #ff4f5e; }
+.tile.warn b { color: var(--next); }
+.kept { display: grid; gap: 10px; }
+.krow { display: grid; grid-template-columns: minmax(110px, 170px) minmax(0, 1fr) 52px; gap: 12px; align-items: center; font-size: 14px; }
+.krow .kt { position: relative; height: 16px; background: #171a21; border-radius: 3px; }
+.krow .kt i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; }
+.krow .kt::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: calc(100% / 1.1); border-left: 1px dashed var(--glow); }
+.krow b { font: 500 13px var(--mono); text-align: right; font-weight: 500; }
+.crops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.crops figure { margin: 0; } .crops img { border-radius: 8px; width: 100%; }
+.crops figcaption { font: 12px var(--mono); color: var(--dim); margin-top: 6px; } .crops figcaption b { display: block; color: var(--text); font-weight: 500; }
+.crops.diff { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 75%; }
+td.best { color: var(--glow); }
+@media (max-width: 860px) {
+  .crops { grid-template-columns: repeat(2, minmax(0, 1fr)); } .crops.diff { max-width: none; }
+  .krow { grid-template-columns: minmax(0, 1fr) 52px; } .krow .kt { grid-column: 1 / -1; grid-row: 2; }
+}
 @media (max-width: 860px) {
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gallery { grid-template-columns: minmax(0, 1fr); gap: 22px; }
@@ -287,7 +306,7 @@ tr.grp td { border-top: 1px solid var(--dim); }
 <div class="wrap">
   <div class="top">
     <div class="mark"><span class="dots"><i></i><i></i></span>Stereo path tracer</div>
-    <nav><a href="#trace">How it works</a><a href="#eyes">Two eyes</a><a href="#noise">Noise</a><a href="#inside">Buffers</a><a href="#depth">Disparity</a><a href="#denoise">Denoiser</a><a href="#gpu">GPU results</a><a href="#status">Progress</a></nav>
+    <nav><a href="#trace">How it works</a><a href="#eyes">Two eyes</a><a href="#noise">Noise</a><a href="#inside">Buffers</a><a href="#depth">Disparity</a><a href="#denoise">Denoiser</a><a href="#gpu">GPU results</a><a href="#exchange">Eyes sharing</a><a href="#status">Progress</a></nav>
   </div>
 
   <header class="hero">
@@ -537,12 +556,67 @@ tr.grp td { border-top: 1px solid var(--dim); }
     <div class="findings four" id="g-findings"></div>
   </section>
 
+  <!-- exchange + OIDN -->
+  <section id="exchange">
+    <div class="head">
+      <span class="tag" id="x-tag">Sharing between the eyes · measured on an NVIDIA GPU</span>
+      <h2>Let the <span class="l">two</span> <span class="r">eyes</span> talk</h2>
+      <p class="dim">A loss can only nudge each eye towards the other. Two stronger mechanisms change the network itself. <b style="color:var(--text)">Feature exchange</b> lets each eye's encoder read the other eye's features, warped by disparity, at several scales. <b style="color:var(--text)">Stereo blending</b> mixes the two finished outputs pixel by pixel with learned weights. Every model below starts from the same converged baseline and gets the same fine-tuning budget, with three seeds each.</p>
+    </div>
+    <div class="tiles" id="x-tiles"></div>
+
+    <div class="charts">
+      <div>
+        <h3>Exchange buys agreement and accuracy together</h3>
+        <svg id="x-trade" viewBox="0 0 460 300" role="img" aria-label="PSNR against left/right disagreement for each sharing mechanism and loss weight" style="width:100%;height:auto;margin-top:8px"></svg>
+        <div class="legend2" id="x-legend"></div>
+        <p class="cap" id="x-trade-cap"></p>
+      </div>
+      <div style="display:grid;gap:22px;align-content:start">
+        <div>
+          <h3>Cost and gain of each mechanism</h3>
+          <div class="tablewrap" style="margin-top:10px"><table id="x-table"></table></div>
+          <p class="cap" style="margin-top:10px" id="x-table-cap"></p>
+        </div>
+        <div>
+          <h3>Blending agrees too much</h3>
+          <p class="cap" style="margin-top:4px">Highlights and silhouettes really do differ between the eyes. This is how much of that real difference each model keeps (λ = 0). The dashed line is the reference.</p>
+          <div class="kept" id="x-kept" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div>
+        <h3>The gain holds at every sample count</h3>
+        <svg id="x-spp" viewBox="0 0 460 240" role="img" aria-label="Left/right disagreement against samples per pixel for each mechanism" style="width:100%;height:auto;margin-top:8px"></svg>
+        <p class="cap" id="x-spp-cap"></p>
+      </div>
+      <div style="display:grid;gap:12px;align-content:start">
+        <h3>Against Intel Open Image Denoise</h3>
+        <div class="tablewrap"><table id="o-table"></table></div>
+        <p class="cap" id="o-cap"></p>
+      </div>
+    </div>
+
+    <div style="display:grid;gap:12px" id="o-crops-wrap">
+      <div class="row" style="justify-content:space-between">
+        <h3>Where OIDN's eyes disagree</h3>
+        <div class="row" id="o-crop" role="group" aria-label="Crop"></div>
+      </div>
+      <div class="crops" id="o-crops"></div>
+      <p class="cap">|left − warp(right)| ×8 on pixels both eyes see. D is the disagreement of the crop ×10³. On these two crops OIDN has the higher PSNR (over whole images ours is higher at 1 and 4 spp), yet its eyes disagree about twice as much: blotchy, low-frequency errors that differ between the eyes. Ours leaves mostly the silhouettes, like the reference.</p>
+      <div class="crops diff" id="o-diffs"></div>
+    </div>
+    <div class="findings four" id="x-findings"></div>
+  </section>
+
   <!-- status -->
   <section id="status">
     <div class="head">
       <span class="tag">Progress</span>
       <h2>Where the project stands</h2>
-      <p class="dim" id="status-text">The interactive sections at the top were rendered on a laptop CPU. The CUDA backend, the full training runs and the real-time benchmarks have now been measured on an NVIDIA GPU. What is still missing is a comparison with published denoisers on the same scenes.</p>
+      <p class="dim" id="status-text">The interactive sections at the top were rendered on a laptop CPU. The CUDA backend, the full training runs, the real-time benchmarks and the cross-eye exchange study have been measured on an NVIDIA GPU, and the denoiser has been compared with Intel Open Image Denoise on the same scenes. Every planned phase is done.</p>
     </div>
     <div class="phases" id="phases"></div>
   </section>
@@ -1395,6 +1469,144 @@ tr.grp td { border-top: 1px solid var(--dim); }
     ].map(([c, t, x]) => `<div class="finding ${c}"><b>${t}</b><span>${x}</span></div>`).join("");
   })();
 
+  // =============== feature exchange, blending, OIDN ===============
+  (function exchangeResults() {
+    const X = D.exchange, O = D.oidn;
+    if (!X) { $("exchange").hidden = true; document.querySelector('nav a[href="#exchange"]').hidden = true; return; }
+    const f1 = (x) => x.toFixed(1), f2 = (x) => x.toFixed(2), sgn = (x, d = 2) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d);
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const tip = $("tip") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "tip" }));
+    const hover = (el, html) => { el.tabIndex = 0;
+      const show = (ev) => { tip.innerHTML = html; tip.classList.add("on");
+        const r = ev.target.getBoundingClientRect(), x = ev.clientX ?? r.left + r.width / 2, y = ev.clientY ?? r.top;
+        tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, x + 14)) + "px"; tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + "px"; };
+      ["pointermove", "focus"].forEach((e) => el.addEventListener(e, show));
+      ["pointerleave", "blur"].forEach((e) => el.addEventListener(e, () => tip.classList.remove("on"))); };
+    if (D.gpu) $("x-tag").textContent = `Sharing between the eyes · measured on an ${D.gpu.hardware.gpu.replace(/,.*/, "")}`;
+
+    const M = {   // display order, names, colours
+      control: ["single view (control)", "--s1"], fusion: ["cross-eye fusion", "--s2"], xchg: ["exchange, all levels", "--x2"],
+      xchg123: ["exchange, levels 1–3", "--x1"], xchg23: ["exchange, levels 2–3", "--x3"], blend: ["stereo blending", "--bl"], xchg_blend: ["exchange + blending", "--bl"],
+    };
+    const T = X.table4, row = (m, l) => T.find((r) => r.model === m && r.lambda === l), ctrl = row("control", 0), ref = X.reference;
+    const fr = (m) => X.frame[m === "control" ? "baseline" : m], budget = D.gpu ? D.gpu.budget_ms : 11.1;
+    const dpct = (r) => (r.dis / ctrl.dis - 1) * 100;
+    const x0 = row("xchg123", 0), xa = row("xchg", 0), b0 = row("blend", 0);
+
+    // ---- tiles
+    const oid = O && ((m, s) => O.rows.find((r) => r.method === m && r.spp === s));
+    const oT = O && [oid("OIDN", 1), oid("ours: exchange L1-3, l=0", 1)];
+    $("x-tiles").innerHTML = [
+      ["", "exchange, levels 1–3", `${sgn(dpct(x0), 0)}<small>%</small>`, `left/right disagreement against the control, while PSNR <i>rises ${f2(x0.psnr - ctrl.psnr)} dB</i>; keeps ${Math.round(x0.kept * 100)}% of the real differences`],
+      ["", "its stereo frame", `${f2(fr("xchg123").total)}<small>ms</small>`, `<i>${Math.round(1000 / fr("xchg123").total)} FPS</i>, inside the ${f1(budget)} ms budget. Exchange at every level takes ${f2(fr("xchg").total)} ms and misses it`],
+      ...(oT ? [["", "vs Intel OIDN, 1 spp", `${sgn(oT[1].psnr - oT[0].psnr, 1)}<small>dB</small>`, `with <i>${Math.round((1 - oT[1].disagreement / oT[0].disagreement) * 100)}% less</i> left/right disagreement on the same images`]] : []),
+      ["warn", "stereo blending", `${sgn(dpct(b0), 0)}<small>%</small>`, `disagreement, but by erasing real differences: only <i>${Math.round(b0.kept * 100)}%</i> of the reference's highlights and silhouettes survive`],
+    ].map(([c, k, b, s]) => `<div class="tile ${c}"><span class="k">${k}</span><b>${b}</b><span>${s}</span></div>`).join("");
+
+    // ---- trade-off chart, 4 spp
+    (function trade() {
+      const W = 460, H = 300, m = { l: 46, r: 18, t: 34, b: 40 }, series = ["control", "fusion", "xchg23", "xchg123", "xchg", "blend"];
+      const pts = T.filter((r) => series.includes(r.model));
+      const xa0 = 0, xa1 = 2.5, ya0 = Math.floor(Math.min(...pts.map((r) => r.psnr_lo)) * 2) / 2, ya1 = Math.ceil(Math.max(...pts.map((r) => r.psnr_hi)) * 2) / 2;
+      const Xp = (v) => m.l + (v - xa0) / (xa1 - xa0) * (W - m.l - m.r), Yp = (v) => H - m.b - (v - ya0) / (ya1 - ya0) * (H - m.t - m.b);
+      const rim = css("--rim"), bg = css("--void"), glow = css("--glow");
+      let g = "";
+      for (let t = ya0; t <= ya1 + 1e-9; t += 0.5) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Yp(t)}" y2="${Yp(t)}" stroke="${rim}"/><text x="${m.l - 8}" y="${Yp(t) + 4}" text-anchor="end">${t.toFixed(1)}</text>`;
+      for (let t = 0; t <= xa1 + 1e-9; t += 0.5) g += `<line x1="${Xp(t)}" x2="${Xp(t)}" y1="${H - m.b}" y2="${H - m.b + 5}" stroke="${rim}"/><text x="${Xp(t)}" y="${H - m.b + 18}" text-anchor="middle">${t.toFixed(1)}</text>`;
+      g += `<line x1="${Xp(ref.dis)}" x2="${Xp(ref.dis)}" y1="${m.t - 8}" y2="${H - m.b}" stroke="${glow}" stroke-dasharray="4 4" stroke-opacity="0.7"/><text x="${Xp(ref.dis) - 6}" y="${m.t - 12}" text-anchor="end" style="fill:${glow}">reference pair ${f2(ref.dis)}</text>`;
+      g += `<text x="${m.l}" y="${H - 6}">left/right disagreement ×10³</text><text x="${m.l - 34}" y="12">PSNR, dB  (↑ better)</text>`;
+      series.forEach((s) => { const rs = T.filter((r) => r.model === s), c = css(M[s][1]), w = s === "xchg123" ? 3 : 2;
+        g += `<polyline fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" points="${rs.map((r) => `${Xp(r.dis)},${Yp(r.psnr)}`).join(" ")}"/>`;
+        rs.forEach((r) => { g += `<line x1="${Xp(r.dis)}" x2="${Xp(r.dis)}" y1="${Yp(r.psnr_lo)}" y2="${Yp(r.psnr_hi)}" stroke="${c}" stroke-opacity="0.45" stroke-width="1.5"/>`
+          + `<circle class="pt" data-m="${s}" data-l="${r.lambda}" cx="${Xp(r.dis)}" cy="${Yp(r.psnr)}" r="${r.selected ? 6 : 4.5}" fill="${r.selected ? c : bg}" stroke="${c}" stroke-width="2"/>`; }); });
+      const svg = $("x-trade"); svg.innerHTML = g;
+      svg.querySelectorAll(".pt").forEach((el) => { const r = row(el.dataset.m, +el.dataset.l);
+        hover(el, `<b>${M[r.model][0]}, λ = ${r.lambda}${r.selected ? " · selected" : ""}</b>${f2(r.psnr)} dB <span>[${f2(r.psnr_lo)}–${f2(r.psnr_hi)}]</span><br>disagreement ${f2(r.dis)}<br><span>vs control: ${sgn(r.psnr - ctrl.psnr)} dB, ${sgn(dpct(r), 1)}% disagreement · keeps ${Math.round(r.kept * 100)}%</span>`); });
+      $("x-legend").innerHTML = series.map((s) => `<span><i style="border-color:var(${M[s][1]})${s === "xchg123" ? ";border-top-width:3px" : ""}"></i>${M[s][0]}</span>`).join("");
+      $("x-trade-cap").innerHTML = `4 spp, mean of ${X.seeds} seeds on the four test scenes; whiskers give the PSNR range over seeds. Each line runs λ = 0, 1, 2 from right to left; filled points were picked on validation scenes. Exchange shifts the whole curve <b>up and left</b> of the loss-only models. Blending lands far left of the reference: its eyes agree more than the ground truth does.`;
+    })();
+
+    // ---- mechanism table (λ = 0, so only the architecture differs)
+    $("x-table").innerHTML = `<tr><th>λ = 0</th><th>denoise ms</th><th>frame ms</th><th>ΔPSNR</th><th>Δ disagr.</th><th>kept</th></tr>`
+      + Object.keys(M).map((k) => { const r = row(k, 0), f = fr(k), over = f.total > budget;
+        return `<tr${k === "xchg123" ? ' class="hl"' : ""}><td>${M[k][0]}</td><td>${f2(f.denoise)}</td><td${over ? ' style="color:var(--left)"' : ""}>${f2(f.total)}</td><td>${k === "control" ? "" : sgn(r.psnr - ctrl.psnr)}</td><td>${k === "control" ? f2(r.dis) : sgn(dpct(r), Math.abs(dpct(r)) < 1 ? 1 : 0) + "%"}</td><td>${Math.round(r.kept * 100)}%</td></tr>`; }).join("");
+    $("x-table-cap").textContent = `Frame: both eyes path traced at 4 spp and denoised in half precision in the C++ pipeline (mean of 200 frames, one test scene); red marks a frame over the ${f1(budget)} ms budget. Exchange at the finest level is the expensive part, so levels 1–3 keeps most of the gain for 1.9 ms less.`;
+
+    // ---- kept bars
+    $("x-kept").innerHTML = Object.keys(M).map((k) => { const r = row(k, 0);
+      return `<div class="krow"><span>${M[k][0]}</span><div class="kt"><i style="width:${(Math.min(r.kept, 1.1) / 1.1 * 100).toFixed(1)}%;background:var(${M[k][1]})"></i></div><b>${Math.round(r.kept * 100)}%</b></div>`; }).join("");
+
+    // ---- disagreement by sample count, λ = 0
+    (function bySpp() {
+      const S = X.by_spp, spps = ["1", "4", "8"], series = ["control", "xchg", "xchg123", "blend"];
+      const W = 460, H = 240, m = { l: 40, r: 150, t: 18, b: 34 };
+      const ymax = Math.ceil(Math.max(...series.flatMap((s) => spps.map((p) => S[s][p].dis)))), rim = css("--rim"), glow = css("--glow"), bg = css("--void");
+      const Xp = (i) => m.l + i / (spps.length - 1) * (W - m.l - m.r), Yp = (v) => H - m.b - v / ymax * (H - m.t - m.b);
+      let g = "";
+      for (let t = 0; t <= ymax; t++) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Yp(t)}" y2="${Yp(t)}" stroke="${rim}"/><text x="${m.l - 8}" y="${Yp(t) + 4}" text-anchor="end">${t}</text>`;
+      spps.forEach((p, i) => { g += `<text x="${Xp(i)}" y="${H - m.b + 18}" text-anchor="middle">${p} spp</text>`; });
+      g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Yp(S.reference["4"].dis)}" y2="${Yp(S.reference["4"].dis)}" stroke="${glow}" stroke-dasharray="4 4" stroke-opacity="0.7"/>`;
+      // end labels, pushed apart so close lines stay readable
+      const ends = series.map((s) => ({ s, y: Yp(S[s]["8"].dis), name: M[s][0], c: css(M[s][1]) })).concat({ s: "ref", y: Yp(S.reference["8"].dis), name: "reference pair", c: glow }).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) ends[i].ly = Math.max(ends[i].y, (ends[i - 1].ly ?? ends[i - 1].y) + 14);
+      ends[0].ly = ends[0].y;
+      series.forEach((s) => { const c = css(M[s][1]);
+        g += `<polyline fill="none" stroke="${c}" stroke-width="${s === "xchg123" ? 3 : 2}" points="${spps.map((p, i) => `${Xp(i)},${Yp(S[s][p].dis)}`).join(" ")}"/>`;
+        spps.forEach((p, i) => { g += `<circle class="pt" data-s="${s}" data-p="${p}" cx="${Xp(i)}" cy="${Yp(S[s][p].dis)}" r="4" fill="${bg}" stroke="${c}" stroke-width="2"/>`; }); });
+      ends.forEach((e) => { g += `<text x="${W - m.r + 10}" y="${e.ly + 4}" style="fill:${e.c}">${e.name}</text>`; });
+      g += `<text x="${m.l}" y="${m.t - 6}">disagreement ×10³, λ = 0</text>`;
+      const svg = $("x-spp"); svg.innerHTML = g;
+      svg.querySelectorAll(".pt").forEach((el) => { const r = S[el.dataset.s][el.dataset.p];
+        hover(el, `<b>${M[el.dataset.s][0]}, ${el.dataset.p} spp</b>disagreement ${f2(r.dis)} <span>· PSNR ${f2(r.psnr)} dB</span><br><span>stereo error against the reference ${f2(r.err)}</span>`); });
+      const e1 = 1 - S.xchg123["1"].dis / S.control["1"].dis, e8 = 1 - S.xchg123["8"].dis / S.control["8"].dis;
+      $("x-spp-cap").textContent = `Seed 0 of each model, the four test scenes. Exchange at levels 1–3 lowers disagreement by ${Math.round(e1 * 100)}% at 1 spp and ${Math.round(e8 * 100)}% at 8 spp, and sits close to the reference pair, which is where a perfect denoiser would land. Blending drops to a fifth of the reference at every sample count.`;
+    })();
+
+    // ---- OIDN
+    if (!O) { $("o-table").closest("div").parentElement.hidden = true; $("o-crops-wrap").hidden = true; return; }
+    const OM = [["noisy", "noisy input"], ["OIDN", `OIDN ${O.version}`], ["OIDN + stereo average", "OIDN + stereo average"],
+      ["ours: exchange L1-3, l=0", "ours: exchange 1–3, λ = 0"], ["ours: exchange L1-3, l=2", "ours: exchange 1–3, λ = 2"], ["ours: blending, l=0", "ours: blending, λ = 0"], ["reference", "reference (2048 spp)"]];
+    let ospp = 1;
+    const otab = $("o-table");
+    otab.insertAdjacentHTML("beforebegin", `<div class="row" id="o-spp" role="group" aria-label="Samples per pixel" style="margin-bottom:10px">${[1, 4, 8].map((s) => `<button type="button" data-s="${s}">${s} spp</button>`).join("")}</div>`);
+    function renderO() {
+      const rs = OM.map(([k, lab]) => [lab, oid(k, ospp), k]), cand = rs.filter(([, , k]) => k !== "noisy" && k !== "reference");
+      const best = { psnr: Math.max(...cand.map(([, r]) => r.psnr)), ssim: Math.max(...cand.map(([, r]) => r.ssim)), err: Math.min(...cand.map(([, r]) => r.dis_err_unmatched)) };
+      otab.innerHTML = `<tr><th>${ospp} spp</th><th>PSNR</th><th>SSIM</th><th>disagr. ×10³</th><th>stereo err. ×10³</th></tr>`
+        + rs.map(([lab, r, k]) => { const ref0 = k === "reference";
+          return `<tr${k === "ours: exchange L1-3, l=0" ? ' class="hl"' : ""}${k === "OIDN" || k === "reference" ? ' class="grp"' : ""}><td>${esc(lab)}</td>`
+            + `<td class="${!ref0 && r.psnr === best.psnr ? "best" : ""}">${ref0 ? "—" : f2(r.psnr)}</td><td class="${!ref0 && r.ssim === best.ssim ? "best" : ""}">${ref0 ? "—" : r.ssim.toFixed(4)}</td>`
+            + `<td>${f2(r.disagreement * 1000)}</td><td class="${r.dis_err_unmatched === best.err ? "best" : ""}">${ref0 ? "0" : f1(r.dis_err_unmatched * 1000)}</td></tr>`; }).join("");
+      pressGroup($("o-spp"), $("o-spp").querySelector(`[data-s="${ospp}"]`));
+    }
+    $("o-spp").onclick = (e) => { if (e.target.dataset.s) { ospp = +e.target.dataset.s; renderO(); } };
+    renderO();
+    $("o-cap").innerHTML = `Same four test scenes, re-rendered on a CPU at 512² so that every method denoises exactly the same pixels. OIDN uses its pretrained RT filter with albedo and normal at high quality. Stereo error compares each pair's left/right difference with the reference's, on pixels where the eyes legitimately differ, so it punishes over-agreement as well as noise. Brightest value per column among the denoisers. Our model was trained on scenes like these and OIDN was not, so read the PSNR gap with that in mind. The point is the <b>stereo</b> columns: averaging OIDN's two eyes agrees almost perfectly but erases most real differences (stereo error ${f1(oid("OIDN + stereo average", 4).dis_err_unmatched * 1000)} vs ${f1(oid("OIDN", 4).dis_err_unmatched * 1000)} at 4 spp).`;
+
+    let ci = 0;
+    $("o-crop").innerHTML = O.crops.map((c, i) => `<button type="button" data-i="${i}">${esc(c.scene.replace("_", " "))}, ${c.spp} spp</button>`).join("");
+    preload(O.crops.flatMap((c) => Object.values(c.img)));
+    function renderCrop() {
+      const c = O.crops[ci], D3 = (k) => f2(c[k].disagreement * 1000);
+      const fig = (src, t, s) => `<figure><img src="${src}" alt="${esc(t)}, ${esc(c.scene)} at ${c.spp} spp" width="210" height="210" loading="lazy"><figcaption><b>${esc(t)}</b>${s}</figcaption></figure>`;
+      $("o-crops").innerHTML = fig(c.img.input, `${c.spp} spp input`, `${f1(c.input.psnr)} dB`) + fig(c.img.oidn, "OIDN", `${f1(c.oidn.psnr)} dB · D ${D3("oidn")}`)
+        + fig(c.img.ours, "ours, exchange 1–3", `${f1(c.ours.psnr)} dB · D ${D3("ours")}`) + fig(c.img.reference, "reference", `D ${D3("reference")}`);
+      $("o-diffs").innerHTML = fig(c.img.oidn_diff, "OIDN", `D ${D3("oidn")}`) + fig(c.img.ours_diff, "ours", `D ${D3("ours")}`) + fig(c.img.reference_diff, "reference", `D ${D3("reference")}`);
+      pressGroup($("o-crop"), $("o-crop").children[ci]);
+    }
+    $("o-crop").onclick = (e) => { if (e.target.dataset.i) { ci = +e.target.dataset.i; renderCrop(); } };
+    renderCrop();
+
+    // ---- findings
+    const o4 = oid("OIDN", 4), u4 = oid("ours: exchange L1-3, l=0", 4), o8 = oid("OIDN", 8), u8 = oid("ours: exchange L1-3, l=0", 8);
+    $("x-findings").innerHTML = [
+      ["", "Exchange is the first clear win", `Reading the other eye's features at several scales cuts disagreement by ${Math.round(-dpct(xa))}% and adds ${f2(xa.psnr - ctrl.psnr)} dB at the same time, where the loss alone always traded one for the other.`],
+      ["", "It fits in real time if it skips the finest level", `Levels 1–3 keep ${Math.round(dpct(x0) / dpct(xa) * 100)}% of the disagreement cut for ${f2(fr("xchg").denoise - fr("xchg123").denoise)} ms less, and the frame takes ${f2(fr("xchg123").total)} ms (p95 ${f2(fr("xchg123").p95)} ms).`],
+      ["warn", "Lower disagreement is not always better", `Blending scores best on the usual metric by copying one eye into the other. Measuring against the reference pair's own differences exposes it, and the same is true for averaging OIDN's eyes.`],
+      ["", "Competitive with a production denoiser", `Against OIDN on identical images: ${sgn(u4.psnr - o4.psnr)} dB at 4 spp and ${sgn(u8.psnr - o8.psnr)} dB at 8 spp, with ${Math.round((1 - u4.disagreement / o4.disagreement) * 100)}% less disagreement at 4 spp. OIDN is general-purpose; ours was trained on this kind of scene.`],
+    ].map(([c, t, x]) => `<div class="finding ${c}"><b>${t}</b><span>${x}</span></div>`).join("");
+  })();
+
   // =============== status ===============
   const phases = [
     ["01", "CPU path tracer", "BVH, NEE, Russian roulette, multithreaded", "done"],
@@ -1406,11 +1618,12 @@ tr.grp td { border-top: 1px solid var(--dim); }
     ["07", "Stereo-consistency loss", D.gpu ? "controlled λ sweep, 3 seeds: a small, consistent gain" : "implemented and trained; full λ sweep on GPU", "done"],
     ["08", "C++ render + denoise", "LibTorch output matches Python exactly", "done"],
     ["09", "90 FPS benchmarks", D.gpu ? `${D.gpu.frame[2].total.toFixed(1)} ms per stereo frame at 4 spp, ${Math.round(D.gpu.frame[2].fps)} FPS` : "frame times and profiling on an NVIDIA GPU", D.gpu ? "done" : "gpu"],
-    ["10", "Cross-eye fusion", D.gpu && D.gpu.fusion ? "each eye also sees the other eye's samples: the best trade-off measured, a modest gain" : "each eye also sees the other eye's samples; implemented and tested, GPU run pending", D.gpu && D.gpu.fusion ? "done" : "gpu"],
-    ["11", "Comparison with published denoisers", "run established denoisers and stereo blending on the same test scenes", "todo"],
+    ["10", "Cross-eye fusion", D.gpu && D.gpu.fusion ? "each eye also sees the other eye's samples: a small gain on its own, the input every later model builds on" : "each eye also sees the other eye's samples; implemented and tested, GPU run pending", D.gpu && D.gpu.fusion ? "done" : "gpu"],
+    ["11", "Feature exchange + blending", D.exchange ? `exchange at levels 1–3: ${Math.round((1 - D.exchange.table4.find((r) => r.model === "xchg123" && r.lambda === 0).dis / D.exchange.table4[0].dis) * 100)}% less disagreement, ${D.exchange.frame.xchg123.total.toFixed(2)} ms per frame` : "multi-scale feature exchange and learned blending; implemented and tested, GPU run pending", D.exchange ? "done" : "gpu"],
+    ["12", "Comparison with OIDN", D.oidn ? `Intel Open Image Denoise ${D.oidn.version} on the same test scenes, with a stereo-averaged variant` : "run an established denoiser and stereo blending on the same test scenes", D.oidn ? "done" : "todo"],
   ];
   $("phases").innerHTML = phases.map(([n, t, s, k]) => `<div class="phase"><span class="n">PHASE ${n}</span><b>${t}</b><span class="s">${s}</span>
     <span class="chip ${k === "done" ? "done" : "gpu"}">${k === "done" ? "working" : k === "todo" ? "next" : "next · GPU"}</span></div>`).join("");
-  $("foot").textContent = `All images are output of the project's own path tracer. Interactive views were rendered on CPU; the GPU results section uses frames from the CUDA pipeline. Updated ${D.generated}.`;
+  $("foot").textContent = `All images are output of the project's own path tracer. Interactive views were rendered on CPU; the GPU results use frames from the CUDA pipeline, and the OIDN comparison uses CPU re-renders of the test scenes. Updated ${D.generated}.`;
 })();
 </script>
