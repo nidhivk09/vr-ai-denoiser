@@ -321,6 +321,7 @@ HEAD = """<!doctype html>
 
 def write_pages(data: dict) -> None:
     """index.html is a standalone page for offline use; artifact.html is the same body without the skeleton."""
+    data.get("denoiser", {}).get("train_args", {}).pop("patches", None)  # a local path, not for a public page
     body = (ROOT / "scripts/demo_template.html").read_text()
     body = body.replace("__DEMO_DATA__", json.dumps(data).replace("</", "<\\/"))
     (SITE / "artifact.html").write_text(body)
