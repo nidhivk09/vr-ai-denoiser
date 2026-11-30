@@ -1,0 +1,25 @@
+{
+ "source": "experimental setup and protocol of the GPU runs (paper, Sections Method and Experimental Setup)",
+ "dataset": {
+  "scenes": 24, "split": [16, 4, 4], "res": 512, "ipd_mm": 63, "input_spp": [1, 4, 8], "reference_spp": 2048,
+  "patches_per_pair": 48, "patch": 128, "train_patches": 2304, "val_patches": 576,
+  "materials": [["Lambertian", 60], ["rough metal", 25], ["glass", 15]],
+  "randomised": ["wall colours from six palettes", "one or two ceiling lights", "camera", "two to four spheres or rotated boxes"],
+  "previews": ["scene_0.jpg", "scene_1.jpg", "scene_2.jpg", "scene_3.jpg", "scene_4.jpg", "scene_5.jpg", "scene_6.jpg", "scene_7.jpg"]
+ },
+ "network": {"levels": 3, "base_channels": 32, "params_m": 1.93, "params_exchange_m": 3.59, "inputs": 9, "inputs_fusion": 13},
+ "training": {"optimizer": "Adam, one-cycle schedule", "batch_pairs": 16, "peak_lr_scratch": 2e-4, "peak_lr_finetune": 5e-5,
+  "augment": "mixed precision, horizontal and vertical flips (a horizontal flip swaps the eyes)"},
+ "studies": [
+  {"key": "preliminary", "name": "Preliminary study", "setup": "one network per λ, trained from scratch for 150 epochs, output-referenced loss, one seed",
+   "lesson": "Confounded: changing λ also changed how far each run trained, so its gains could not be attributed to the loss."},
+  {"key": "controlled", "name": "Controlled study", "setup": "one baseline trained for 300 epochs, then every λ fine-tuned from it for 40 epochs with the error-referenced loss, three seeds each",
+   "lesson": "The λ = 0 control gets the same extra training, so the loss's own effect can be measured."},
+  {"key": "exchange", "name": "Exchange study", "setup": "control, fusion, three exchange variants, blending and exchange + blending, each fine-tuned 80 epochs at λ ∈ {0, 1, 2}, three seeds, all timed in the C++ pipeline",
+   "lesson": "Every architecture is compared against a control with the same budget."},
+  {"key": "oidn", "name": "OIDN comparison", "setup": "the four test scenes re-rendered on a CPU, denoised by Intel Open Image Denoise 2.5.1 and by our checkpoints",
+   "lesson": "Same pixels for every method, so the comparison is like-for-like."}
+ ],
+ "selection": "Among weights λ > 0 whose validation L1 stays within 3% of the control, pick the lowest validation disagreement. Test scenes are never used for selection.",
+ "timing": "C++ pipeline, FP16 denoiser, 4 spp, both eyes at 512², mean wall-clock time after warm-up"
+}

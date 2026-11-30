@@ -24,7 +24,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { background: var(--void); }
+html { background: var(--void); overflow-x: clip; }
 body {
   background: var(--void); color: var(--text); font: 16px/1.6 var(--body); margin: 0;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -208,7 +208,6 @@ tr.grp td { border-top: 1px solid var(--dim); }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .phases { grid-template-columns: minmax(0, 1fr); }
-  nav { display: none; }
   section { padding-block: 68px 0; }
   .hud { grid-template-columns: auto minmax(0, 1fr); }
   .hud .spp:last-child { display: none; }
@@ -300,13 +299,103 @@ td.best { color: var(--glow); }
   .shift { grid-template-columns: minmax(0, 1fr); } .shift .arrow { justify-self: center; transform: rotate(90deg); }
   .findings.four { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- sticky header ---------- */
+.topbar { position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding-block: calc(env(safe-area-inset-top, 0px) + 14px) 14px; margin-inline: -16px; padding-inline: 16px;
+  background: rgba(7, 8, 11, 0.82); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--rim); }
+.topbar .mark { flex: none; white-space: nowrap; }
+.topbar .bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: linear-gradient(90deg, var(--left), var(--right)); }
+nav a { padding: 4px 0; border-bottom: 1px solid transparent; white-space: nowrap; }
+nav a[aria-current="true"] { color: var(--text); border-bottom-color: var(--glow); }
+.hero h1 + p { margin-top: 0; }
+.hero::before { content: ""; position: absolute; inset: -60px -10vw auto -10vw; height: 700px; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 50% at 18% 20%, rgba(255, 79, 94, 0.10), transparent 70%), radial-gradient(40% 50% at 82% 20%, rgba(47, 221, 230, 0.09), transparent 70%); }
+.hero { position: relative; isolation: isolate; }
+.facts b { color: var(--glow); }
+section > .head h2 { max-width: 22ch; }
+
+/* ---------- flowcharts ---------- */
+.flowwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.flow { display: block; width: 100%; min-width: 760px; height: auto; }
+.flow .node rect { fill: var(--shell); stroke: var(--rim); stroke-width: 1.5; transition: stroke 0.15s, fill 0.15s; }
+.flow .node { cursor: pointer; }
+.flow .node:hover rect, .flow .node:focus-visible rect { stroke: var(--dim); }
+.flow .node.on rect { stroke: var(--glow); fill: #171a22; }
+.flow .node:focus-visible { outline: none; }
+.flow text.t { font: 600 14px var(--body); fill: var(--text); }
+.flow text.s { font: 11px var(--mono); fill: var(--dim); }
+.flow text.k { font: 500 10.5px var(--mono); fill: var(--glow); letter-spacing: 0.08em; }
+.flow .edge { fill: none; stroke: #3a3f4b; stroke-width: 1.6; }
+.flow .run { fill: none; stroke-width: 2; stroke-dasharray: 3 11; animation: run 1.1s linear infinite; }
+@keyframes run { to { stroke-dashoffset: -28; } }
+.stage { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; border: 1px solid var(--rim); border-radius: 14px; padding: 18px 20px; background: var(--shell); }
+.stage h3 { font-size: 20px; }
+.stage p { color: var(--dim); margin-top: 8px; }
+.stage ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.stage li { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--rim); padding-bottom: 6px; font-size: 14px; }
+.stage li b { font: 500 13px var(--mono); color: var(--glow); white-space: nowrap; }
+
+/* ---------- architecture ---------- */
+.arch { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.archfig { background: radial-gradient(90% 80% at 50% 50%, #12151c, var(--void)); border: 1px solid var(--rim); border-radius: 16px; padding: 8px; }
+.archside { display: grid; gap: 14px; align-content: start; }
+#m-arch { min-width: 540px; }
+#m-arch .blk { transition: fill 0.2s, stroke 0.2s; }
+#m-arch .bridge { transition: opacity 0.25s; }
+#m-read { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---------- warp + loss simulations ---------- */
+.warpfig canvas { width: 100%; max-width: 512px; aspect-ratio: 1; display: block; border-radius: 14px; border: 1px solid var(--rim); background: #000; image-rendering: auto; }
+.lctl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.meters { display: grid; gap: 10px; }
+.meter { display: grid; grid-template-columns: minmax(120px, 170px) minmax(0, 1fr) 64px; gap: 12px; align-items: center; font-size: 14px; }
+.meter .mt { position: relative; height: 14px; background: #171a21; border-radius: 3px; }
+.meter .mt i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; transition: width 0.12s; }
+.meter .mt em { position: absolute; top: -4px; bottom: -4px; border-left: 1px dashed var(--glow); }
+.meter b { font: 500 13px var(--mono); text-align: right; font-weight: 500; }
+.formulas { display: grid; gap: 10px; }
+.formulas div { display: grid; gap: 4px; border-left: 2px solid var(--rim); padding-left: 12px; }
+.formulas b { font: 500 11px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+.formulas code { font-size: 13px; overflow-wrap: anywhere; }
+.formulas span { font-size: 13px; color: var(--dim); }
+
+/* ---------- experiments ---------- */
+.studies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; position: relative; }
+.study { position: relative; padding: 26px 18px 0 0; display: grid; gap: 8px; align-content: start; }
+.study::before { content: ""; position: absolute; top: 8px; left: 0; right: 0; border-top: 1px solid var(--rim); }
+.study::after { content: ""; position: absolute; top: 3px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--void); border: 2px solid var(--dim); }
+.study.hi::after { border-color: var(--glow); background: var(--glow); }
+.study .n { font: 500 11px var(--mono); color: var(--dim); letter-spacing: 0.1em; text-transform: uppercase; }
+.study b { font-weight: 600; font-size: 16px; }
+.study p { font-size: 13.5px; color: var(--dim); }
+.study .res { font: 500 13px var(--mono); color: var(--glow); }
+.dsgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.dsgrid img { border-radius: 8px; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.matbar { display: flex; height: 30px; border-radius: 6px; overflow: hidden; margin-top: 10px; gap: 2px; }
+.matbar div { display: flex; align-items: center; padding: 0 10px; font: 500 12px var(--mono); color: var(--void); white-space: nowrap; overflow: hidden; }
+
+@media (max-width: 860px) {
+  .stage, .arch, .lctl { grid-template-columns: minmax(0, 1fr); }
+  .studies { grid-template-columns: minmax(0, 1fr); }
+  .study { padding: 0 0 18px 26px; }
+  .study::before { top: 0; bottom: 0; left: 5px; right: auto; border-top: 0; border-left: 1px solid var(--rim); }
+  .study::after { top: 4px; }
+  .meter { grid-template-columns: minmax(0, 1fr) 64px; } .meter .mt { grid-column: 1 / -1; grid-row: 2; }
+  .topbar .mark { font-size: 0; gap: 0; } .topbar .mark .dots { margin-right: 0; }
+  nav { display: flex !important; flex-wrap: nowrap; overflow-x: auto; gap: 14px; scrollbar-width: none; max-width: calc(100vw - 80px); }
+  .flow { min-width: 720px; }
+}
+@media (prefers-reduced-motion: reduce) { .flow .run { animation: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
 <div class="wrap">
-  <div class="top">
+  <div class="topbar">
     <div class="mark"><span class="dots"><i></i><i></i></span>Stereo path tracer</div>
-    <nav><a href="#trace">How it works</a><a href="#eyes">Two eyes</a><a href="#noise">Noise</a><a href="#inside">Buffers</a><a href="#depth">Disparity</a><a href="#denoise">Denoiser</a><a href="#gpu">GPU results</a><a href="#exchange">Eyes sharing</a><a href="#status">Progress</a></nav>
+    <nav><a href="#trace">How it works</a><a href="#eyes">Two eyes</a><a href="#noise">Noise</a><a href="#method">Method</a><a href="#experiments">Experiments</a><a href="#denoise">Denoiser</a><a href="#gpu">GPU results</a><a href="#exchange">Eyes sharing</a><a href="#status">Progress</a></nav>
+    <i class="bar" aria-hidden="true"></i>
   </div>
 
   <header class="hero">
@@ -461,6 +550,100 @@ td.best { color: var(--glow); }
         <img id="disp" alt="Left-eye disparity map" width="180" height="180" style="border-radius:10px">
         <figcaption class="cap" id="disp-cap"></figcaption>
       </figure>
+    </div>
+  </section>
+
+
+  <!-- method -->
+  <section id="method">
+    <div class="head">
+      <span class="tag">Methodology</span>
+      <h2>From two noisy eyes to one <span class="l">consistent</span> <span class="r">pair</span></h2>
+      <p class="dim">Every frame runs the same six stages, all on the GPU. Click a stage to see what it does and what it costs.</p>
+    </div>
+    <div class="flowwrap"><svg id="m-flow" class="flow" viewBox="0 0 1180 250" role="img" aria-label="Pipeline: stereo rig, path tracing, feature buffers, disparity, stereo U-Net, display"></svg></div>
+    <div class="stage" id="m-stage" aria-live="polite"></div>
+
+    <div class="arch">
+      <div class="archfig">
+        <div class="flowwrap"><svg id="m-arch" class="flow" viewBox="0 0 1000 500" role="img" aria-label="Two U-Nets, one per eye, with exchange bridges between them"></svg></div>
+      </div>
+      <div class="archside">
+        <h3>One network per eye, bridges between them</h3>
+        <p class="dim">Both eyes run the same U-Net with shared weights. A bridge warps one eye's features into the other eye by the disparity, at that level's resolution, and adds them through a small residual block that starts at zero. Pick a variant to see where it shares, and what it measured on the GPU.</p>
+        <div class="row" id="m-variant" role="group" aria-label="Network variant"></div>
+        <div class="gread" id="m-read"></div>
+        <p class="cap" id="m-note"></p>
+      </div>
+    </div>
+
+    <div class="split" style="align-items:center">
+      <div class="warpfig">
+        <canvas id="w-canvas" width="512" height="512" aria-label="Left eye, warped right eye or their difference"></canvas>
+        <div class="row" id="w-mode" role="group" aria-label="What to show" style="margin-top:12px"></div>
+      </div>
+      <div style="display:grid;gap:16px">
+        <span class="tag">Simulation · runs on the real renders</span>
+        <h3 style="font-size:22px">Warp the right eye into the left</h3>
+        <p class="dim">Every stereo mechanism rests on this step. Each left-eye pixel looks up the right eye at x − d, with d = b·f/Z from the depth buffer. Slide the disparity scale: at 1.0 the two images line up and the difference goes dark. What stays bright is real: object outlines the other eye cannot see, and highlights that move with the viewpoint.</p>
+        <div>
+          <div class="yaw"><div class="lbl"><span>disparity scale</span><span class="mono" id="w-sval">1.00 ×</span></div>
+          <input type="range" id="w-scale" min="0" max="1.6" step="0.05" value="0" aria-label="Disparity scale"></div>
+        </div>
+        <div class="bigread"><div><span>mean |L − warp(R)|</span><b id="w-err">–</b></div><div><span>at scale 0</span><b id="w-err0" class="dim">–</b></div></div>
+        <svg id="w-curve" viewBox="0 0 460 120" role="img" aria-label="Mean difference against disparity scale" style="width:100%;height:auto"></svg>
+      </div>
+    </div>
+
+    <div class="split" style="align-items:start">
+      <div style="display:grid;gap:14px">
+        <span class="tag">Simulation · one scanline</span>
+        <h3 style="font-size:22px">Which consistency loss rewards cheating?</h3>
+        <p class="dim">One row of pixels through a glossy highlight, with the right eye already warped into the left. In the clean reference (thin lines) the highlight sits in slightly different places, because it depends on the viewpoint. The denoised eyes (thick lines) carry independent errors. Slide <b style="color:var(--text)">blend α</b> to mix each eye with the other, as stereo blending does.</p>
+        <svg id="l-plot" viewBox="0 0 560 230" role="img" aria-label="Scanline of both eyes, reference and prediction" style="width:100%;height:auto"></svg>
+        <div class="lctl">
+          <div class="yaw"><div class="lbl"><span>blend α</span><span class="mono" id="l-aval">0.00</span></div><input type="range" id="l-alpha" min="0" max="0.5" step="0.01" value="0" aria-label="Blend amount alpha"></div>
+          <div class="yaw"><div class="lbl"><span>denoiser error</span><span class="mono" id="l-nval">0.06</span></div><input type="range" id="l-noise" min="0" max="0.15" step="0.01" value="0.06" aria-label="Denoiser error"></div>
+        </div>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div class="meters" id="l-meters"></div>
+        <svg id="l-curve" viewBox="0 0 460 200" role="img" aria-label="Both losses against blend amount" style="width:100%;height:auto"></svg>
+        <p class="cap" id="l-cap"></p>
+        <div class="formulas">
+          <div><b>output-referenced</b><code>L_out = ⟨ ŷ_L − W(ŷ_R) ⟩</code><span>penalises any difference between the eyes, even a real one</span></div>
+          <div><b>error-referenced</b><code>L_err = ⟨ (ŷ_L − W ŷ_R) − (y_L − W y_R) ⟩</code><span>penalises only differences the reference does not have; zero at the reference</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- experiments -->
+  <section id="experiments">
+    <div class="head">
+      <span class="tag">Experiments</span>
+      <h2>A protocol where only one thing changes</h2>
+      <p class="dim" id="x-intro">Every variant is fine-tuned from one converged baseline with the same budget. A λ = 0 control gets the same extra training, so any gain can be attributed to the mechanism and not to training longer. Hover a branch for its result.</p>
+    </div>
+    <div class="flowwrap"><svg id="e-flow" class="flow" viewBox="0 0 1180 430" role="img" aria-label="Experiment protocol from dataset to test metrics"></svg></div>
+    <div class="studies" id="e-studies"></div>
+    <div class="split">
+      <div style="display:grid;gap:12px">
+        <h3>The dataset: procedural stereo Cornell boxes</h3>
+        <div class="dsgrid" id="e-ds"></div>
+        <p class="cap" id="e-ds-cap"></p>
+      </div>
+      <div style="display:grid;gap:14px">
+        <div class="setup" id="e-facts" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+        <div>
+          <h3>Materials</h3>
+          <div class="matbar" id="e-mat"></div>
+        </div>
+        <div>
+          <h3>How the eyes' disagreement is split</h3>
+          <p class="cap" style="margin-top:6px">The reference pair decides which pixels should match. <b>Matched</b> pixels (diffuse surfaces) should agree, so any disagreement there is a denoising artefact. <b>Unmatched</b> pixels (highlights, silhouettes) really differ, and a good model keeps that difference. "Kept" is the share it keeps; stereo error compares each pair's difference with the reference's.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -771,12 +954,18 @@ td.best { color: var(--glow); }
   // facts
   const conv = D.convergence, dn = D.denoiser;
   const mpps = 512 * 512 * 1024 / (conv[conv.length - 1].ms / 1000) / 1e6;
-  $("facts").innerHTML = [
+  const GX = D.gpu, XX = D.exchange, OX = D.oidn;
+  $("facts").innerHTML = (GX && XX && OX ? [
+    [`${fmt(GX.frame.find((r) => r.config === "lowspp_baseline").total, 1)} ms`, `a denoised stereo frame on an ${GX.hardware.gpu.replace(/,.*/, "").replace("NVIDIA GeForce ", "")}, inside the ${fmt(GX.budget_ms, 1)} ms budget of 90 Hz`],
+    [`${Math.round(GX.throughput.find((r) => r.config === "cuda").speedup)}×`, "faster path tracing on the GPU than one CPU thread, same image"],
+    [`−${Math.round((1 - XX.table4.find((r) => r.model === "xchg123" && r.lambda === 0).dis / XX.table4[0].dis) * 100)}%`, "left/right disagreement when the eyes exchange features, still in real time"],
+    [`+${fmt(OX.rows.find((r) => r.method === "ours: exchange L1-3, l=0" && r.spp === 1).psnr - OX.rows.find((r) => r.method === "OIDN" && r.spp === 1).psnr, 1)} dB`, "over Intel Open Image Denoise at 1 sample per pixel, on the same images"],
+  ] : [
     [`${fmt(mpps, 1)}M`, "light paths per second, 8 CPU threads"],
     [`${fmt(D.threads.one_thread_ms / D.threads.all_threads_ms, 1)}×`, "faster than the single-thread reference"],
     [`${fmt(D.stereo.disp_min, 0)}–${fmt(D.stereo.disp_max, 0)} px`, "disparity between the eyes at 512²"],
     [`+${fmt(dn.summary["baseline@1"].psnr - dn.summary["noisy@1"].psnr, 1)} dB`, "image quality gained by the denoiser at 1 spp"],
-  ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+  ]).map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
 
   // =============== explainer 1: one pixel, step by step (side view) ===============
   (function onePixel() {
@@ -1176,7 +1365,7 @@ td.best { color: var(--glow); }
     $("errs").innerHTML = ["noisy", "baseline", "stereo"].map((m) =>
       `<figure><img src="${pic(m, spp, "err")}" alt="${names[m]} disagreement map" loading="lazy"><figcaption>${names[m]}</figcaption></figure>`).join("");
   }
-  $("dn-note").textContent = `Averaged over ${dn.test_scenes.length} unseen test scenes at ${dn.res[0]}² per eye. Denoising both eyes takes about ${fmt(dn.summary["baseline@4"].ms, 0)} ms on the M2 GPU. Both models halve the left/right disagreement of the noisy input. At this small training scale the stereo loss is level with the plain U-Net, and the full experiment on the GPU dataset will test whether it pulls ahead.`;
+  $("dn-note").textContent = `Averaged over ${dn.test_scenes.length} unseen test scenes at ${dn.res[0]}² per eye. Denoising both eyes takes about ${fmt(dn.summary["baseline@4"].ms, 0)} ms on the M2 GPU. Both models halve the left/right disagreement of the noisy input. This is the small laptop model; the full-scale GPU study below measures the stereo mechanisms properly.`;
   renderDn();
 
   // =============== rendering results ===============
@@ -1606,6 +1795,366 @@ td.best { color: var(--glow); }
       ["", "Competitive with a production denoiser", `Against OIDN on identical images: ${sgn(u4.psnr - o4.psnr)} dB at 4 spp and ${sgn(u8.psnr - o8.psnr)} dB at 8 spp, with ${Math.round((1 - u4.disagreement / o4.disagreement) * 100)}% less disagreement at 4 spp. OIDN is general-purpose; ours was trained on this kind of scene.`],
     ].map(([c, t, x]) => `<div class="finding ${c}"><b>${t}</b><span>${x}</span></div>`).join("");
   })();
+
+
+  // =============== shared bits for the method / experiments sections ===============
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const escH = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tipEl = $("tip") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "tip" }));
+  const tipOn = (el, html) => { el.setAttribute("tabindex", "0");
+    const show = (ev) => { tipEl.innerHTML = typeof html === "function" ? html() : html; tipEl.classList.add("on");
+      const r = el.getBoundingClientRect(), x = ev.clientX ?? r.left + r.width / 2, y = ev.clientY ?? r.top;
+      tipEl.style.left = Math.max(8, Math.min(innerWidth - tipEl.offsetWidth - 8, x + 14)) + "px"; tipEl.style.top = Math.max(8, y - tipEl.offsetHeight - 12) + "px"; };
+    ["pointermove", "focus"].forEach((e) => el.addEventListener(e, show));
+    ["pointerleave", "blur"].forEach((e) => el.addEventListener(e, () => tipEl.classList.remove("on"))); };
+  const VAR = {   // one name and colour per model variant, shared with the exchange section
+    control: ["single view", "--s1"], fusion: ["cross-eye fusion", "--s2"], xchg23: ["exchange, levels 2–3", "--x3"],
+    xchg123: ["exchange, levels 1–3", "--x1"], xchg: ["exchange, all levels", "--x2"], blend: ["stereo blending", "--bl"], xchg_blend: ["exchange + blending", "--bl"],
+  };
+  const XD = D.exchange, budgetMs = D.gpu ? D.gpu.budget_ms : 11.1;
+  const xrow = (m, l = 0) => XD && XD.table4.find((r) => r.model === m && r.lambda === l);
+  const xframe = (m) => XD && XD.frame[m === "control" ? "baseline" : m];
+  const xctrl = xrow("control");
+  const sgnf = (x, d = 2) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d);
+
+  // =============== method: pipeline flowchart ===============
+  (function pipeline() {
+    const svg = $("m-flow"); if (!svg) return;
+    const fx = xframe("xchg123"), G = D.gpu;
+    const stages = [
+      { t: "Stereo rig", s: ["two cameras", "b = 63 mm apart"], ms: "",
+        h: "Two parallel cameras, one per eye", p: "The eyes look in the same direction, 63 mm apart, like a headset. Parallel axes mean a point only shifts sideways between the images, by its disparity.",
+        f: [["eye separation", "63 mm"], ["resolution per eye", "512 × 512"], ["field of view", "40°"]] },
+      { t: "Path trace L + R", s: ["4 samples / pixel", "CUDA, both eyes"], ms: fx ? `${fx.render.toFixed(2)} ms` : "",
+        h: "Physically based path tracing, per eye", p: "Each pixel averages a few random light paths with next-event estimation and Russian roulette. At 4 samples the image is fast but noisy. The CPU and CUDA backends share one integrator header.",
+        f: G ? [["both eyes, 4 spp", `${fx.render.toFixed(2)} ms`], ["vs one CPU thread", `${Math.round(G.throughput.find((r) => r.config === "cuda").speedup)}× faster`], ["same image as CPU", `${G.agreement.psnr.toFixed(1)} dB`]] : [] },
+      { t: "Feature buffers", s: ["radiance · normal", "albedo · depth"], ms: "",
+        h: "Noise-free guides from the first hit", p: "Besides the noisy colour, every frame writes the surface normal, the albedo and the depth of the first surface each pixel hits. They are free of noise, so they tell the network where real edges are.",
+        f: [["network input per eye", `${D.setup ? D.setup.network.inputs : 9} channels`], ["with fusion", `${D.setup ? D.setup.network.inputs_fusion : 13} channels`], ["copies to the CPU", "none (zero-copy)"]] },
+      { t: "Disparity", s: ["d = b · f / Z", "from the depth buffer"], ms: "",
+        h: "Where each pixel lands in the other eye", p: "A pixel at depth Z appears d pixels further left in the right eye. The disparity is computed on the GPU from the depth buffer and drives every warp between the eyes, in 32-bit floats so it stays sub-pixel accurate.",
+        f: [["focal length", "703 px"], ["showcase scene", `${fmt(D.stereo.disp_min, 0)}–${fmt(D.stereo.disp_max, 0)} px`], ["warp precision", "FP32"]] },
+      { t: "Stereo U-Net", s: ["shared weights", "exchange at levels 1–3"], ms: fx ? `${fx.denoise.toFixed(2)} ms` : "",
+        h: "Denoise both eyes together", p: "A U-Net predicts a correction in log space for each eye. The two eyes share weights and, at three levels, read each other's features warped by the disparity. It runs in half precision through LibTorch inside the C++ renderer.",
+        f: fx ? [["denoise both eyes, FP16", `${fx.denoise.toFixed(2)} ms`], ["parameters (all levels)", `${D.setup ? D.setup.network.params_exchange_m : 3.59} M`], ["left/right disagreement", `${sgnf((xrow("xchg123").dis / xctrl.dis - 1) * 100, 0)}%`]] : [] },
+      { t: "Headset", s: ["clean stereo pair", "every 11.1 ms"], ms: fx ? `${fx.total.toFixed(2)} ms` : "",
+        h: "A clean pair inside the 90 Hz budget", p: "A 90 Hz headset needs a new pair every 11.1 ms. Path tracing and denoising together fit with room to spare.",
+        f: fx ? [["frame, both eyes", `${fx.total.toFixed(2)} ms`], ["95th percentile", `${fx.p95.toFixed(2)} ms`], ["frames per second", `${Math.round(1000 / fx.total)}`]] : [] },
+    ];
+    const W = 1180, nw = 170, nh = 104, y0 = 24, gap = (W - 20 - stages.length * nw) / (stages.length - 1);
+    const X = (i) => 10 + i * (nw + gap);
+    const red = css("--left"), cyan = css("--right"), glow = css("--glow");
+    let g = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a3f4b"/></marker></defs>`;
+    for (let i = 0; i < stages.length - 1; i++) {
+      const a = X(i) + nw, b = X(i + 1), m = y0 + nh / 2;
+      g += `<line class="edge" x1="${a}" y1="${m}" x2="${b - 2}" y2="${m}" marker-end="url(#arr)"/>`
+        + `<line class="run" x1="${a}" y1="${m - 7}" x2="${b - 4}" y2="${m - 7}" stroke="${red}"/><line class="run" style="animation-delay:-.55s" x1="${a}" y1="${m + 7}" x2="${b - 4}" y2="${m + 7}" stroke="${cyan}"/>`;
+    }
+    stages.forEach((s, i) => {
+      g += `<g class="node" data-i="${i}" role="button" aria-label="${escH(s.t)}"><rect x="${X(i)}" y="${y0}" width="${nw}" height="${nh}" rx="14"/>`
+        + (s.ms ? `<text class="k" x="${X(i) + 16}" y="${y0 + 22}">${s.ms}</text>` : "")
+        + `<text class="t" x="${X(i) + 16}" y="${y0 + 52}">${escH(s.t)}</text>`
+        + s.s.map((l, j) => `<text class="s" x="${X(i) + 16}" y="${y0 + 72 + j * 15}">${escH(l)}</text>`).join("") + `</g>`;
+    });
+    // time axis: the frame budget, drawn under the stages that cost time
+    if (fx) {
+      const ax0 = X(1), ax1 = X(5) + nw, ay = y0 + nh + 52, Tm = (ms) => ax0 + ms / budgetMs * (ax1 - ax0);
+      g += `<rect x="${ax0}" y="${ay}" width="${ax1 - ax0}" height="16" rx="4" fill="#171a21"/>`
+        + `<rect x="${ax0}" y="${ay}" width="${Tm(fx.render / 2) - ax0}" height="16" fill="${css("--c1")}" rx="4"/>`
+        + `<rect x="${Tm(fx.render / 2)}" y="${ay}" width="${Tm(fx.render) - Tm(fx.render / 2)}" height="16" fill="${css("--c2")}"/>`
+        + `<rect x="${Tm(fx.render)}" y="${ay}" width="${Tm(fx.total) - Tm(fx.render)}" height="16" fill="${css("--c3")}"/>`
+        + `<line x1="${ax1}" x2="${ax1}" y1="${ay - 8}" y2="${ay + 24}" stroke="${glow}" stroke-dasharray="3 3"/>`
+        + `<text class="s" x="${ax0}" y="${ay - 10}">one stereo frame on the GPU</text>`
+        + `<text class="s" x="${ax1}" y="${ay - 10}" text-anchor="end" style="fill:${glow}">90 Hz budget · ${budgetMs.toFixed(1)} ms</text>`
+        + `<text class="s" x="${Tm(fx.total)}" y="${ay + 34}" text-anchor="end" style="fill:var(--text)">${fx.total.toFixed(2)} ms used · ${Math.round((1 - fx.total / budgetMs) * 100)}% of the budget to spare</text>`;
+    }
+    svg.innerHTML = g;
+    let cur = 4;
+    const show = (i) => { cur = i; const s = stages[i];
+      svg.querySelectorAll(".node").forEach((n) => n.classList.toggle("on", +n.dataset.i === i));
+      $("m-stage").innerHTML = `<div><span class="tag">stage ${i + 1} of ${stages.length}</span><h3 style="margin-top:6px">${escH(s.h)}</h3><p>${escH(s.p)}</p></div>`
+        + `<ul>${s.f.map(([k, v]) => `<li><span>${escH(k)}</span><b>${escH(v)}</b></li>`).join("")}</ul>`; };
+    svg.querySelectorAll(".node").forEach((n) => { n.setAttribute("tabindex", "0");
+      n.addEventListener("click", () => show(+n.dataset.i));
+      n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(+n.dataset.i); } }); });
+    show(cur);
+  })();
+
+  // =============== method: two-eye U-Net with exchange bridges ===============
+  (function architecture() {
+    const svg = $("m-arch"); if (!svg) return;
+    const red = css("--left"), cyan = css("--right"), glow = css("--glow"), dim = css("--dim"), rim = css("--rim");
+    // columns: input bridge F, encoder 0-2, bottleneck 3, decoder 2-0, output bridge α
+    const cols = [{ k: "F", x: 44 }, { k: "E0", x: 140, l: 0 }, { k: "E1", x: 262, l: 1 }, { k: "E2", x: 384, l: 2 }, { k: "B", x: 506, l: 3 },
+      { k: "D2", x: 628, l: 2 }, { k: "D1", x: 750, l: 1 }, { k: "D0", x: 872, l: 0 }, { k: "A", x: 962 }];
+    const H = [150, 112, 80, 56], BW = 56, TOP = 48, BOT = 452;
+    const bridges = { F: 44, X0: 140, X1: 262, X2: 384, X3: 506, A: 962 };
+    const variants = {
+      control: { on: [], txt: "The single-view baseline: each eye is denoised from its own samples only. Every other variant is compared against this network fine-tuned with the same budget." },
+      fusion: { on: ["F"], txt: "Fusion feeds each eye the other eye's raw samples, warped and masked, as four extra input channels. Cheap, but the network can learn to ignore them." },
+      xchg23: { on: ["F", "X2", "X3"], txt: "Exchange at the two coarsest levels only: the cheapest bridges, at a quarter and an eighth of full resolution." },
+      xchg123: { on: ["F", "X1", "X2", "X3"], txt: "Exchange at levels 1–3 skips the full-resolution bridge, which is where most of the cost is. This is the variant that fits the 90 Hz budget." },
+      xchg: { on: ["F", "X0", "X1", "X2", "X3"], txt: "Exchange after every encoder level and the bottleneck: the most sharing and the best agreement short of over-agreeing, but it misses the frame budget." },
+      blend: { on: ["F", "A"], txt: "Blending mixes the two finished outputs with a learned per-pixel weight. It makes the eyes agree most, by erasing real view-dependent differences." },
+      xchg_blend: { on: ["F", "X0", "X1", "X2", "X3", "A"], txt: "Both together behave like blending: the output mix dominates." },
+    };
+    let g = "";
+    // skip connections
+    [[1, 7, 0], [2, 6, 1], [3, 5, 2]].forEach(([a, b, l]) => {
+      const xa = cols[a].x, xb = cols[b].x, yt = TOP - 10 - l * 2, yb = BOT + 10 + l * 2;
+      g += `<path d="M${xa} ${TOP} C ${xa} ${yt - 26 + l * 6}, ${xb} ${yt - 26 + l * 6}, ${xb} ${TOP}" fill="none" stroke="${rim}" stroke-width="1.4" stroke-dasharray="4 4"/>`
+        + `<path d="M${xa} ${BOT} C ${xa} ${yb + 26 - l * 6}, ${xb} ${yb + 26 - l * 6}, ${xb} ${BOT}" fill="none" stroke="${rim}" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+    });
+    // spine arrows along each eye
+    for (let i = 1; i < 8; i++) {
+      const a = cols[i], b = cols[i + 1]; if (!b.l && b.l !== 0) break;
+      g += `<line x1="${a.x + BW / 2}" y1="${TOP + 14}" x2="${b.x - BW / 2}" y2="${TOP + 14}" stroke="#3a3f4b" stroke-width="1.5"/><line x1="${a.x + BW / 2}" y1="${BOT - 14}" x2="${b.x - BW / 2}" y2="${BOT - 14}" stroke="#3a3f4b" stroke-width="1.5"/>`;
+    }
+    // bridges (drawn under the blocks)
+    Object.entries(bridges).forEach(([k, x]) => {
+      const l = { X0: 0, X1: 1, X2: 2, X3: 3 }[k], y1 = l === undefined ? TOP + 34 : TOP + H[l], y2 = l === undefined ? BOT - 34 : BOT - H[l];
+      const mid = (y1 + y2) / 2, lab = k === "F" ? "fusion" : k === "A" ? "blend α" : `X${l}`;
+      const dur = (1.1 + (l ?? 0) * 0.15).toFixed(2);
+      g += `<g class="bridge" data-b="${k}">`
+        + `<line x1="${x - 6}" x2="${x - 6}" y1="${y1}" y2="${y2}" stroke="${red}" stroke-opacity=".55" stroke-width="2"/><line x1="${x + 6}" x2="${x + 6}" y1="${y1}" y2="${y2}" stroke="${cyan}" stroke-opacity=".55" stroke-width="2"/>`
+        + (reduce ? "" : `<circle r="3.5" fill="${red}" cx="${x - 6}"><animate attributeName="cy" from="${y1}" to="${y2}" dur="${dur}s" repeatCount="indefinite"/></circle><circle r="3.5" fill="${cyan}" cx="${x + 6}"><animate attributeName="cy" from="${y2}" to="${y1}" dur="${dur}s" repeatCount="indefinite"/></circle>`)
+        + `<rect x="${x - 30}" y="${mid - 14}" width="60" height="28" rx="8" fill="${css("--void")}" stroke="${glow}" stroke-width="1.5"/><text x="${x}" y="${mid + 4}" text-anchor="middle" style="fill:${glow};font:500 12px var(--mono)">${lab}</text></g>`;
+    });
+    // blocks
+    cols.forEach((c) => { if (c.l === undefined) return;
+      const h = H[c.l], res = 512 >> c.l, ch = 32 << Math.min(c.l, 3);
+      g += `<rect class="blk" x="${c.x - BW / 2}" y="${TOP}" width="${BW}" height="${h}" rx="8" fill="rgba(255,79,94,.10)" stroke="${red}" stroke-opacity=".7"/>`
+        + `<rect class="blk" x="${c.x - BW / 2}" y="${BOT - h}" width="${BW}" height="${h}" rx="8" fill="rgba(47,221,230,.08)" stroke="${cyan}" stroke-opacity=".7"/>`;
+      if (c.k[0] !== "D") g += `<text x="${c.x}" y="${TOP + h + 16}" text-anchor="middle">${res}²</text><text x="${c.x}" y="${BOT - h - 7}" text-anchor="middle">${ch} ch</text>`;
+    });
+    g += `<text x="${cols[1].x - BW / 2}" y="${TOP - 26}" style="fill:${red};font:500 12px var(--mono)">LEFT EYE</text><text x="${cols[1].x - BW / 2}" y="${BOT + 36}" style="fill:${cyan};font:500 12px var(--mono)">RIGHT EYE</text>`
+      + `<text x="${cols[2].x}" y="${TOP - 26}" text-anchor="start">encoder → bottleneck → decoder · dashed: skip connections</text>`;
+    svg.innerHTML = g;
+
+    let cur = "xchg123";
+    $("m-variant").innerHTML = Object.keys(variants).map((k) => `<button type="button" data-v="${k}">${VAR[k][0]}</button>`).join("");
+    function show(k) {
+      cur = k; const v = variants[k];
+      svg.querySelectorAll(".bridge").forEach((b) => { const on = v.on.includes(b.dataset.b); b.style.opacity = on ? 1 : 0.08; b.querySelectorAll("circle").forEach((c) => c.style.display = on ? "" : "none"); });
+      pressGroup($("m-variant"), $("m-variant").querySelector(`[data-v="${k}"]`));
+      const r = xrow(k), f = xframe(k);
+      if (r && f) {
+        const over = f.total > budgetMs;
+        $("m-read").innerHTML = `<div><span>denoise, both eyes</span><b>${f.denoise.toFixed(2)} ms</b><em>half precision</em></div>`
+          + `<div><span>stereo frame</span><b style="color:${over ? "var(--left)" : "var(--ok)"}">${f.total.toFixed(2)} ms</b><em>${over ? "over" : "inside"} the ${budgetMs.toFixed(1)} ms budget</em></div>`
+          + `<div><span>PSNR vs control</span><b>${k === "control" ? "±0.00" : sgnf(r.psnr - xctrl.psnr)} dB</b><em>4 spp, λ = 0, 3 seeds</em></div>`
+          + `<div><span>disagreement</span><b>${k === "control" ? "±0" : sgnf((r.dis / xctrl.dis - 1) * 100, 0)}%</b><em>keeps ${Math.round(r.kept * 100)}% of real differences</em></div>`;
+      }
+      $("m-note").textContent = v.txt;
+    }
+    $("m-variant").onclick = (e) => { const b = e.target.closest("button"); if (b) show(b.dataset.v); };
+    if (!XD) { $("m-read").hidden = true; }
+    show(cur);
+  })();
+
+  // =============== method: warp simulation on the real renders ===============
+  (function warpSim() {
+    const cv = $("w-canvas"), info = D.stereo && D.stereo.disp_exact; if (!cv) return;
+    if (!info) { cv.closest(".split").hidden = true; return; }
+    const ctx = cv.getContext("2d", { willReadFrequently: true }), N = cv.width;
+    const load = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+    let L, R, Dp, mode = "diff", scale = 0, flick = 0, flickT = 0, errs = null, base0 = 0;
+    const pix = (im) => { const c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d"); g.drawImage(im, 0, 0, N, N); return g.getImageData(0, 0, N, N).data; };
+    $("w-mode").innerHTML = [["diff", "|L − warp(R)| × 4"], ["warp", "warped right eye"], ["left", "left eye"], ["flick", "flicker L ↔ warped R"]]
+      .map(([k, l]) => `<button type="button" data-m="${k}">${l}</button>`).join("");
+    function warpErr(s, out, step = 1) {  // fills out (if given) and returns the mean abs difference over valid pixels
+      let sum = 0, n = 0; const sc = s / info.scale;
+      for (let y = 0; y < N; y += step) for (let x = 0; x < N; x += step) {
+        const i = (y * N + x) * 4, d = Dp[i] * sc, xr = x - d;
+        if (Dp[i] === 0 || xr < 0 || xr > N - 1) { if (out) { out[i] = out[i + 1] = out[i + 2] = 0; out[i + 3] = 255; } continue; }
+        const x0 = xr | 0, t = xr - x0, j = (y * N + x0) * 4, j1 = j + (x0 < N - 1 ? 4 : 0);
+        let e = 0;
+        for (let c = 0; c < 3; c++) { const r = R[j + c] * (1 - t) + R[j1 + c] * t, dd = Math.abs(L[i + c] - r); e += dd;
+          if (out) out[i + c] = mode === "warp" || (mode === "flick" && flick) ? r : mode === "left" || mode === "flick" ? L[i + c] : Math.min(255, dd * 4); }
+        if (out) out[i + 3] = 255;
+        sum += e / 3; n++;
+      }
+      return n ? sum / n / 255 : 0;
+    }
+    function draw() {
+      const img = ctx.createImageData(N, N), e = warpErr(scale, img.data);
+      ctx.putImageData(img, 0, 0);
+      $("w-err").textContent = (e * 1000).toFixed(1) + "‰"; $("w-sval").textContent = scale.toFixed(2) + " ×";
+      curve();
+    }
+    function curve() {
+      if (!errs) return;
+      const W = 460, Hh = 120, m = { l: 34, r: 10, t: 10, b: 24 }, mx = Math.max(...errs.map((p) => p[1]));
+      const Xs = (s) => m.l + s / 1.6 * (W - m.l - m.r), Ys = (v) => Hh - m.b - v / mx * (Hh - m.t - m.b);
+      const glow = css("--glow"), rim = css("--rim");
+      let g = `<line x1="${m.l}" x2="${W - m.r}" y1="${Hh - m.b}" y2="${Hh - m.b}" stroke="${rim}"/>`;
+      [0, 0.5, 1, 1.5].forEach((t) => { g += `<text x="${Xs(t)}" y="${Hh - 6}" text-anchor="middle">${t.toFixed(1)}</text>`; });
+      g += `<line x1="${Xs(1)}" x2="${Xs(1)}" y1="${m.t}" y2="${Hh - m.b}" stroke="${glow}" stroke-dasharray="3 3" stroke-opacity=".6"/><text x="${Xs(1) + 6}" y="${m.t + 10}" style="fill:${glow}">true disparity</text>`;
+      g += `<polyline fill="none" stroke="${css("--right")}" stroke-width="2" points="${errs.map(([s, v]) => `${Xs(s)},${Ys(v)}`).join(" ")}"/>`;
+      g += `<circle cx="${Xs(scale)}" cy="${Ys(warpErrAt(scale))}" r="5" fill="${glow}"/><text x="${m.l - 6}" y="${m.t + 8}" text-anchor="end">err</text>`;
+      $("w-curve").innerHTML = g;
+    }
+    const warpErrAt = (s) => { let best = errs[0]; for (const p of errs) if (Math.abs(p[0] - s) < Math.abs(best[0] - s)) best = p; return best[1]; };
+    $("w-scale").oninput = (e) => { scale = +e.target.value; draw(); };
+    $("w-mode").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.m; pressGroup($("w-mode"), b);
+      clearInterval(flickT); if (mode === "flick") flickT = setInterval(() => { flick ^= 1; draw(); }, 380); draw(); };
+    Promise.all([load(D.stereo.left), load(D.stereo.right), load(info.img)]).then(([a, b, c]) => {
+      try { L = pix(a); R = pix(b); Dp = pix(c); } catch (err) { $("w-err").textContent = "n/a"; return; }
+      errs = []; for (let s = 0; s <= 1.6001; s += 0.05) errs.push([s, warpErr(s, null, 3)]);
+      base0 = errs[0][1]; $("w-err0").textContent = (base0 * 1000).toFixed(1) + "‰";
+      pressGroup($("w-mode"), $("w-mode").querySelector('[data-m="diff"]'));
+      draw();
+      // play the slider from 0 to 1 once, when the canvas first comes into view
+      const io = new IntersectionObserver((en) => { if (!en[0].isIntersecting) return; io.disconnect();
+        if (reduce) { scale = 1; $("w-scale").value = 1; draw(); return; }
+        const t0 = performance.now(), step = (now) => { const p = Math.min(1, (now - t0) / 1600); scale = Math.round(p * 20) / 20; $("w-scale").value = scale; draw(); if (p < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step); }, { threshold: 0.4 });
+      io.observe(cv);
+    }).catch(() => { $("w-err").textContent = "n/a"; });
+  })();
+
+  // =============== method: which consistency loss rewards blending (1-D) ===============
+  (function lossSim() {
+    const plot = $("l-plot"); if (!plot) return;
+    const N = 240, xs = Array.from({ length: N }, (_, i) => i / (N - 1));
+    let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+    const smooth = (a, k = 6) => a.map((_, i) => { let s = 0, n = 0; for (let j = -k; j <= k; j++) { const v = a[i + j]; if (v !== undefined) { s += v; n++; } } return s / n; });
+    const nL = smooth(xs.map(gauss)).map((v) => v * 2.2), nR = smooth(xs.map(gauss)).map((v) => v * 2.2);
+    const base = (x) => 0.32 + 0.12 * Math.sin(2 * Math.PI * x * 1.3) + 0.06 * Math.cos(2 * Math.PI * x * 3.1) + (x > 0.74 ? 0.16 : 0);
+    const hl = (x, c) => 0.85 * Math.exp(-(((x - c) / 0.028) ** 2));
+    const refL = xs.map((x) => base(x) + hl(x, 0.40)), refR = xs.map((x) => base(x) + hl(x, 0.45));
+    const mean = (a) => a.reduce((s, v) => s + Math.abs(v), 0) / a.length;
+    function state(a, sig) {
+      const pL = refL.map((v, i) => v + sig * nL[i]), pR = refR.map((v, i) => v + sig * nR[i]);
+      const bL = pL.map((v, i) => v + a * (pR[i] - v)), bR = pR.map((v, i) => v + a * (pL[i] - v));
+      const dOut = mean(bL.map((v, i) => v - bR[i])), dRef = mean(refL.map((v, i) => v - refR[i]));
+      const lErr = mean(bL.map((v, i) => (v - bR[i]) - (refL[i] - refR[i])));
+      const eye = (mean(bL.map((v, i) => v - refL[i])) + mean(bR.map((v, i) => v - refR[i]))) / 2;
+      return { bL, bR, dOut, dRef, lErr, eye };
+    }
+    let alpha = 0, sig = 0.06;
+    const red = css("--left"), cyan = css("--right"), glow = css("--glow"), rim = css("--rim"), dim = css("--dim"), s1 = css("--s1");
+    function draw() {
+      const s = state(alpha, sig), W = 560, Hh = 230, m = { l: 14, r: 14, t: 16, b: 22 };
+      const X = (x) => m.l + x * (W - m.l - m.r), Y = (v) => Hh - m.b - v / 1.35 * (Hh - m.t - m.b);
+      const line = (a, c, w, o, dash = "") => `<polyline fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" ${dash} stroke-linejoin="round" points="${a.map((v, i) => `${X(xs[i]).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>`;
+      let g = `<line x1="${m.l}" x2="${W - m.r}" y1="${Hh - m.b}" y2="${Hh - m.b}" stroke="${rim}"/>`;
+      g += `<rect x="${X(0.36)}" y="${m.t}" width="${X(0.49) - X(0.36)}" height="${Hh - m.t - m.b}" fill="${glow}" fill-opacity=".05"/><text x="${X(0.425)}" y="${m.t + 10}" text-anchor="middle" style="fill:${glow}">view-dependent highlight</text>`;
+      g += line(refL, red, 1.2, 0.9, 'stroke-dasharray="2 3"') + line(refR, cyan, 1.2, 0.9, 'stroke-dasharray="2 3"');
+      g += line(s.bL, red, 2.4, 0.95) + line(s.bR, cyan, 2.4, 0.8);
+      g += `<text x="${X(0.03)}" y="${Hh - 6}">pixels along one row →</text><text x="${X(0.97)}" y="${Hh - 6}" text-anchor="end">thin dotted: reference · thick: denoised</text>`;
+      plot.innerHTML = g;
+      // meters, all on one scale
+      const s0 = state(0, sig), sMax = Math.max(s0.dOut, s0.lErr, s0.eye, s.dRef, state(0.5, sig).lErr) * 1.15;
+      const met = [["disagreement = L_out", s.dOut, s1, s.dRef], ["L_err (stereo error)", s.lErr, glow], ["error of each eye", s.eye, dim]];
+      $("l-meters").innerHTML = met.map(([k, v, c, ref]) => `<div class="meter"><span>${k}</span><div class="mt"><i style="width:${(v / sMax * 100).toFixed(1)}%;background:${c}"></i>${ref ? `<em style="left:${(ref / sMax * 100).toFixed(1)}%" title="reference pair"></em>` : ""}</div><b>${(v * 100).toFixed(2)}</b></div>`).join("");
+      // loss curves against alpha
+      const A = Array.from({ length: 51 }, (_, i) => i / 100), ss = A.map((a) => state(a, sig));
+      const W2 = 460, H2 = 200, m2 = { l: 36, r: 12, t: 14, b: 30 }, ymax = Math.max(...ss.map((q) => Math.max(q.dOut, q.lErr, q.eye)), s.dRef) * 1.1;
+      const X2 = (a) => m2.l + a / 0.5 * (W2 - m2.l - m2.r), Y2 = (v) => H2 - m2.b - v / ymax * (H2 - m2.t - m2.b);
+      const pl = (k, c, w, dash = "") => `<polyline fill="none" stroke="${c}" stroke-width="${w}" ${dash} points="${ss.map((q, i) => `${X2(A[i])},${Y2(q[k])}`).join(" ")}"/>`;
+      let g2 = `<line x1="${m2.l}" x2="${W2 - m2.r}" y1="${H2 - m2.b}" y2="${H2 - m2.b}" stroke="${rim}"/>`;
+      [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach((t) => { g2 += `<text x="${X2(t)}" y="${H2 - m2.b + 16}" text-anchor="middle">${t.toFixed(1)}</text>`; });
+      g2 += `<text x="${W2 - m2.r}" y="${H2 - 2}" text-anchor="end">blend α (0.5 = both eyes identical)</text>`;
+      g2 += `<line x1="${m2.l}" x2="${W2 - m2.r}" y1="${Y2(s.dRef)}" y2="${Y2(s.dRef)}" stroke="${s1}" stroke-dasharray="4 4" stroke-opacity=".6"/><text x="${m2.l + 4}" y="${Y2(s.dRef) - 5}" style="fill:${s1}">reference disagreement</text>`;
+      g2 += pl("eye", dim, 1.6, 'stroke-dasharray="5 4"') + pl("dOut", s1, 2.4) + pl("lErr", glow, 2.4);
+      const best = ss.reduce((b, q, i) => (q.lErr < ss[b].lErr ? i : b), 0);
+      g2 += `<circle cx="${X2(A[best])}" cy="${Y2(ss[best].lErr)}" r="4" fill="none" stroke="${glow}" stroke-width="2"/>`;
+      g2 += `<line x1="${X2(alpha)}" x2="${X2(alpha)}" y1="${m2.t}" y2="${H2 - m2.b}" stroke="${css("--text")}" stroke-opacity=".5"/>`;
+      const lab = (k, c, t) => { const q = ss[ss.length - 1]; return `<text x="${X2(0.5) - 4}" y="${Y2(q[k]) - 6}" text-anchor="end" style="fill:${c}">${t}</text>`; };
+      g2 += lab("dOut", s1, "L_out") + lab("lErr", glow, "L_err");
+      $("l-curve").innerHTML = g2;
+      $("l-aval").textContent = alpha.toFixed(2); $("l-nval").textContent = sig.toFixed(2);
+      $("l-cap").innerHTML = `L_out keeps falling all the way to α = 0.5, where the two eyes are identical and the highlight is smeared over both positions: it <b>rewards</b> blending. `
+        + (best === 0 ? `L_err is lowest at α = 0: with this little noise, any mixing erases more real difference than it removes. Raise the denoiser error and a little mixing starts to pay off.`
+          : `L_err is lowest near α ≈ ${A[best].toFixed(2)}: a little mixing averages out the independent noise, more erases a difference the reference really has.`)
+        + ` The GPU study saw the same: blending drives disagreement far below the reference pair.`;
+    }
+    $("l-alpha").oninput = (e) => { alpha = +e.target.value; draw(); };
+    $("l-noise").oninput = (e) => { sig = +e.target.value; draw(); };
+    draw();
+  })();
+
+  // =============== experiments ===============
+  (function experiments() {
+    const S = D.setup, svg = $("e-flow"); if (!svg) return;
+    if (!S) { $("experiments").hidden = true; document.querySelector('nav a[href="#experiments"]').hidden = true; return; }
+    const ds = S.dataset, glow = css("--glow");
+    const node = (x, y, w, h, t, sub, extra = "") => `<g class="node" ${extra}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/><text class="t" x="${x + 14}" y="${y + 26}">${escH(t)}</text>`
+      + (Array.isArray(sub) ? sub : [sub]).map((l, j) => `<text class="s" x="${x + 14}" y="${y + 45 + j * 15}">${escH(l)}</text>`).join("") + `</g>`;
+    const edge = (x1, y1, x2, y2, run = true) => { const mx = (x1 + x2) / 2, d = `M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+      return `<path class="edge" d="${d}"/>` + (run ? `<path class="run" d="${d}" stroke="${glow}" stroke-opacity=".55"/>` : ""); };
+    const fams = ["control", "fusion", "xchg23", "xchg123", "xchg", "blend", "xchg_blend"];
+    const bx = 520, bw = 236, bh = 42, bg = 10, by0 = 34;
+    const by = (i) => by0 + i * (bh + bg);
+    const nConf = XD ? XD.table4.length : 21, seeds = XD ? XD.seeds : 3;
+    let g = "";
+    // edges first
+    g += edge(230, 82, 270, 150) + edge(230, 202, 270, 190);
+    fams.forEach((_, i) => { g += edge(476, 170, bx, by(i) + bh / 2) + edge(bx + bw, by(i) + bh / 2, 820, 92); });
+    g += `<path class="edge" d="M920 132 L920 182"/><path class="run" d="M920 132 L920 182" stroke="${glow}" stroke-opacity=".55"/>`;
+    g += `<path class="edge" d="M920 262 L920 312"/><path class="run" d="M920 262 L920 312" stroke="${glow}" stroke-opacity=".55"/>`;
+    g += edge(476, 392, 820, 222);
+    g += edge(230, 392, 270, 392);
+    // nodes
+    g += node(14, 40, 216, 84, `${ds.scenes} procedural scenes`, [`stereo, ${ds.res}² per eye`, `${ds.input_spp.join(" / ")} spp + ${ds.reference_spp} spp ref`]);
+    g += node(14, 160, 216, 84, `Split ${ds.split.join(" / ")}`, [`train / validation / test scenes`, `${ds.train_patches} + ${ds.val_patches} patch pairs`]);
+    g += node(270, 120, 206, 100, "Baseline U-Net", ["single view, from scratch", "300 epochs to convergence", "→ starting point for all"]);
+    g += `<text class="k" x="${bx}" y="${by0 - 12}">${nConf} CONFIGURATIONS × ${seeds} SEEDS = ${nConf * seeds} MODELS</text>`;
+    fams.forEach((f, i) => {
+      g += `<g class="node fam" data-f="${f}"><rect x="${bx}" y="${by(i)}" width="${bw}" height="${bh}" rx="10"/><circle cx="${bx + 18}" cy="${by(i) + bh / 2}" r="5" fill="var(${VAR[f][1]})"/>`
+        + `<text class="t" x="${bx + 32}" y="${by(i) + 19}" style="font-size:13px">${escH(VAR[f][0])}${f === "control" ? " (control)" : ""}</text><text class="s" x="${bx + 32}" y="${by(i) + 34}">fine-tune 80 ep · λ = 0, 1, 2</text></g>`;
+    });
+    g += node(820, 52, 200, 80, "Pick λ on validation", ["L1 within 3% of control,", "lowest disagreement"]);
+    g += node(820, 182, 200, 80, "Test: 4 unseen scenes", ["1 / 4 / 8 spp, full 512²", "PSNR · SSIM · D_m · D_u"]);
+    g += node(820, 312, 200, 80, "C++ timing", ["FP16, 4 spp, both eyes", "every model, 200 frames"]);
+    g += `<text class="s" x="1040" y="88">select</text><text class="s" x="1040" y="104">per family</text>`;
+    g += node(14, 352, 216, 80, "CPU re-render of tests", ["same 4 scenes, new noise", "every method sees it"]);
+    g += node(270, 352, 206, 80, "Intel OIDN 2.5.1", ["pretrained RT filter", "albedo + normal, high"]);
+    svg.setAttribute("viewBox", "0 0 1180 440");
+    svg.innerHTML = g;
+    svg.querySelectorAll(".fam").forEach((el) => { const f = el.dataset.f;
+      tipOn(el, () => { const sel = XD ? XD.table4.find((r) => r.model === f && r.selected) : null, r0 = xrow(f), fr = xframe(f);
+        if (!r0) return `<b>${escH(VAR[f][0])}</b>`;
+        return `<b>${escH(VAR[f][0])}</b>λ = 0: ${r0.psnr.toFixed(2)} dB, disagreement ${r0.dis.toFixed(2)}`
+          + (sel ? `<br>selected λ = ${sel.lambda}: ${sel.psnr.toFixed(2)} dB, ${sgnf((sel.dis / xctrl.dis - 1) * 100, 1)}% vs control` : "")
+          + `<br><span>frame ${fr.total.toFixed(2)} ms · keeps ${Math.round(r0.kept * 100)}% of real differences</span>`; }); });
+
+    // studies timeline
+    const G = D.gpu, O = D.oidn;
+    const res = {
+      preliminary: "",
+      controlled: G ? (() => { const s = G.sweep["4"], a = s[0], b = s.find((r) => r.lambda === 2); return `λ = 2: ${sgnf((b.dis / a.dis - 1) * 100, 1)}% disagreement, ${sgnf(b.psnr - a.psnr)} dB`; })() : "",
+      exchange: XD ? `exchange 1–3: ${sgnf((xrow("xchg123").dis / xctrl.dis - 1) * 100, 0)}% disagreement, ${sgnf(xrow("xchg123").psnr - xctrl.psnr)} dB` : "",
+      oidn: O ? (() => { const a = O.rows.find((r) => r.method === "OIDN" && r.spp === 1), b = O.rows.find((r) => r.method === "ours: exchange L1-3, l=0" && r.spp === 1); return `1 spp: ${sgnf(b.psnr - a.psnr)} dB, ${sgnf((b.disagreement / a.disagreement - 1) * 100, 0)}% disagreement`; })() : "",
+    };
+    $("e-studies").innerHTML = S.studies.map((s, i) => `<div class="study${i >= 2 ? " hi" : ""}"><span class="n">study ${i + 1}</span><b>${escH(s.name)}</b><p>${escH(s.setup)}</p>`
+      + (res[s.key] ? `<span class="res">${escH(res[s.key])}</span>` : "") + `<p>${escH(s.lesson)}</p></div>`).join("");
+
+    // dataset
+    $("e-ds").innerHTML = ds.previews.map((p, i) => `<img src="${p}" alt="Training scene ${i + 1}" width="256" height="256" loading="lazy">`).join("");
+    $("e-ds-cap").textContent = `${ds.previews.length} of the ${ds.split[0]} training scenes (256 spp previews). Randomised per scene: ${ds.randomised.join(", ")}. Test scenes are never used for training or for choosing a model.`;
+    $("e-facts").innerHTML = [["scenes", `${ds.scenes}, split ${ds.split.join(" / ")}`], ["per eye", `${ds.res} × ${ds.res}, eyes ${ds.ipd_mm} mm apart`],
+      ["inputs", `${ds.input_spp.join(", ")} samples per pixel`], ["references", `${ds.reference_spp} samples per pixel`],
+      ["training patches", `${ds.patches_per_pair} of ${ds.patch}² per pair, same window in both eyes`], ["training", `${S.training.optimizer}, ${S.training.batch_pairs} pairs per batch`]]
+      .map(([k, v]) => `<div><span>${k}</span><b>${escH(v)}</b></div>`).join("");
+    const mc = ["#d9d6cf", "#c98500", "#8fd3ff"];
+    $("e-mat").innerHTML = ds.materials.map(([k, p], i) => `<div style="width:${p}%;background:${mc[i]}">${p}% ${escH(k)}</div>`).join("");
+  })();
+
+  // =============== sticky nav: current section and reading progress ===============
+  (function navState() {
+    const links = [...document.querySelectorAll("nav a")], bar = document.querySelector(".topbar .bar");
+    const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+    const secs = [...document.querySelectorAll("section[id]")].filter((s) => byId.has(s.id));
+    const io = new IntersectionObserver((ents) => { ents.forEach((e) => { if (e.isIntersecting) { links.forEach((a) => a.removeAttribute("aria-current")); const a = byId.get(e.target.id); a.setAttribute("aria-current", "true"); const nv = a.parentElement; if (nv.scrollWidth > nv.clientWidth) nv.scrollTo({ left: a.offsetLeft - nv.offsetLeft - 24, behavior: "smooth" }); } }); },
+      { rootMargin: "-45% 0px -50% 0px" });
+    secs.forEach((s) => io.observe(s));
+    const prog = () => { const h = document.documentElement; bar.style.width = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) * 100).toFixed(2) + "%"; };
+    addEventListener("scroll", prog, { passive: true }); prog();
+  })();
+
 
   // =============== status ===============
   const phases = [

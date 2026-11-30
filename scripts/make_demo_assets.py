@@ -286,14 +286,45 @@ def exchange_section(data: dict) -> None:
     data["oidn"] = {"rows": rows, "crops": crops, "version": "2.5.1"}
 
 
+def method_section(data: dict) -> None:
+    """Inputs of the method and experiments sections: the exact left-eye disparity of the stereo
+    showcase (for the in-page warp simulation), the GPU dataset previews and setup.json."""
+    exr = DEMO / "stereo/left_disparity.exr"
+    if exr.exists():
+        disp = read_exr(exr)[..., 0]
+        scale = 8  # 1/8 px steps in an 8-bit PNG; the showcase disparity stays below 32 px
+        q = np.clip(np.round(np.where(disp > 0, disp, 0) * scale), 0, 255).astype(np.uint8)
+        IMG.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(q, mode="L").save(IMG / "disp_exact.png", optimize=True)
+        data.setdefault("stereo", {})["disp_exact"] = {"img": "img/disp_exact.png", "scale": scale}
+    src = ROOT / "benchmarks/results_gpu"
+    if (src / "setup.json").exists():
+        setup = json.loads((src / "setup.json").read_text())
+        previews = []
+        for name in setup["dataset"]["previews"]:
+            if (src / "img/dataset" / name).exists():
+                (IMG / f"ds_{name}").write_bytes((src / "img/dataset" / name).read_bytes())
+                previews.append(f"img/ds_{name}")
+        setup["dataset"]["previews"] = previews
+        data["setup"] = setup
+
+
+HEAD = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A stereo path tracer and a stereo-consistent neural denoiser for VR: real-time on an RTX 5080, with cross-eye feature exchange and a comparison with Intel Open Image Denoise.">
+<meta name="theme-color" content="#07080b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='16' r='8' fill='%23ff4f5e'/%3E%3Ccircle cx='22' cy='16' r='8' fill='%232fdde6' fill-opacity='.85'/%3E%3C/svg%3E">
+</head><body>
+"""
+
+
 def write_pages(data: dict) -> None:
     """index.html is a standalone page for offline use; artifact.html is the same body without the skeleton."""
     body = (ROOT / "scripts/demo_template.html").read_text()
     body = body.replace("__DEMO_DATA__", json.dumps(data).replace("</", "<\\/"))
     (SITE / "artifact.html").write_text(body)
-    (SITE / "index.html").write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'
-                                     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-                                     f"</head><body>\n{body}\n</body></html>\n")
+    (SITE / "index.html").write_text(HEAD + body + "\n</body></html>\n")
 
 
 def main() -> None:
@@ -302,11 +333,11 @@ def main() -> None:
     if "--pages-only" in sys.argv[1:]:
         data = json.loads((SITE / "data.json").read_text())
         data["generated"] = time.strftime("%d %b %Y")
-        sections = (gpu_section, exchange_section)
+        sections = (gpu_section, exchange_section, method_section)
     else:
         data = {"generated": time.strftime("%d %b %Y")}
         sections = (path_tracer_section, rendering_section, stereo_views_section, stereo_section, dataset_section,
-                    denoiser_section, pipeline_section, gpu_section, exchange_section)
+                    denoiser_section, pipeline_section, gpu_section, exchange_section, method_section)
     for section in sections:
         section(data)
         print(f"done: {section.__name__}", flush=True)
