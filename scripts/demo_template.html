@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a headset visor. The page is built around two eyes: red marks the left eye and cyan the right,
    exactly as on anaglyph glasses. Everything else stays graphite so the renders carry the colour.
@@ -389,6 +389,144 @@ section > .head h2 { max-width: 22ch; }
 }
 @media (prefers-reduced-motion: reduce) { .flow .run { animation: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ================= paper theme =================
+   VOICE  work: a graphics research project page, read like a paper
+   IDEA   a conference paper's project page: prose column, numbered sections, figures on dark plates
+   PICTURE the renders and interactive figures, each on a near-black plate like a printed figure
+   COLOUR warm paper, ink, red / teal only where they mean left / right eye, one amber for emphasis
+   TYPE   Source Serif 4 headings, IBM Plex Sans text, IBM Plex Mono for code and maths
+   LAYOUT title + abstract-like lede, then the stereo viewer full width; sections separated by rules */
+:root {
+  --void: #fbfaf6; --shell: #f1efe8; --rim: #dcd8cc; --text: #1b1b1a; --dim: #5f5d57;
+  --left: #c8283f; --right: #0b8793; --glow: #9a5a00; --ok: #2c7a4b; --next: #5b46b8;
+  --c1: #d24b5c; --c2: #1a96a1; --c3: #6f5fc9; --s1: #b06f00; --s2: #1a96a1;
+  --x1: #2c7a4b; --x2: #6f5fc9; --x3: #8b877c; --bl: #c8283f;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --plate: #0e1015;
+  color-scheme: light;
+}
+html, body { background: var(--void); }
+body { font: 17px/1.62 var(--body); color: var(--text); }
+::selection { background: #f3dfb8; }
+
+/* type: sentence case serif, no colour tricks in headings */
+h1, h2, h3 { font-family: var(--display); font-stretch: normal; text-transform: none; letter-spacing: -0.01em; color: var(--text); }
+h1 { font-weight: 600; font-size: clamp(38px, 5vw, 60px); line-height: 1.05; }
+h2 { font-weight: 600; font-size: clamp(28px, 3.3vw, 40px); line-height: 1.12; }
+h3 { font-weight: 600; font-size: 19px; }
+h1 .l, h1 .r, h2 .l, h2 .r { color: inherit; }
+p { max-width: 68ch; }
+.dim { color: var(--dim); }
+.tag { font: 600 14px var(--body); letter-spacing: 0; text-transform: none; color: var(--glow); }
+code { color: #7a3d00; font-family: var(--mono); }
+.cap { font-size: 14px; }
+section { padding-block: 52px 0; border-top: 1px solid var(--rim); margin-top: 60px; }
+section > .head { gap: 10px; }
+section > .head h2 { max-width: 26ch; }
+
+/* header */
+.topbar { background: rgba(251, 250, 246, 0.92); border-bottom: 1px solid var(--rim); }
+.topbar .bar { background: var(--text); height: 1px; }
+.mark { font: 600 15px var(--display); letter-spacing: 0; text-transform: none; }
+.dots i { width: 9px; height: 9px; }
+.dots i:first-child { background: var(--left); } .dots i:last-child { background: var(--right); }
+nav a { font: 14px var(--body); color: var(--dim); }
+nav a[aria-current="true"] { color: var(--text); border-bottom-color: var(--text); }
+.hero::before { display: none; }
+.hero { padding-block: 56px 8px; }
+.hero-head p { color: var(--dim); font-size: 19px; }
+
+/* controls */
+button { font: 500 14px var(--body); color: var(--text); background: #fff; border: 1px solid var(--rim); border-radius: 4px; padding: 6px 12px; letter-spacing: 0; }
+button:hover { border-color: var(--text); }
+button[aria-pressed="true"] { background: var(--text); color: #fff; border-color: var(--text); }
+button:focus-visible, input:focus-visible, .viewer:focus-visible { outline: 2px solid var(--glow); }
+input[type=range] { accent-color: var(--text); }
+.cmd { font-family: var(--mono); border-left-color: var(--rim); }
+.cmd::before { color: var(--glow); }
+.math { background: #fff; border-color: var(--rim); color: #7a3d00; font-family: var(--mono); }
+svg text { font-family: var(--body); font-size: 12px; fill: var(--dim); }
+
+/* dark figure plates: renders, canvases, the headset viewer */
+.visor, .explain canvas, .eyes2 canvas, .cmp, .warpfig canvas { background: var(--plate); }
+.visor { border: 0; border-radius: 6px; --text: #eeede9; --dim: #a3a8b3; --rim: #2a2e37; --glow: #ffe6b0; --void: var(--plate); color: var(--text); }
+.visor button { background: transparent; color: var(--text); border-color: #3a3f4b; }
+.visor button[aria-pressed="true"] { background: #eeede9; color: var(--plate); border-color: #eeede9; }
+.visor input[type=range] { accent-color: #ffe6b0; }
+.visor .spp b { color: #ffe6b0; font-family: var(--display); font-weight: 600; }
+.spp span, .yaw span, .hint, .ticks { font-family: var(--body); letter-spacing: 0; text-transform: none; }
+.lens .eye { font-family: var(--body); letter-spacing: 0.02em; text-transform: none; }
+.explain canvas, .eyes2 canvas { border: 0; border-radius: 6px; --rim: #2a2e37; --dim: #9aa0ab; --glow: #ffe6b0; --text: #eeede9; --shell: var(--plate); }
+.cmp, .warpfig canvas, .quad img, .errs img, .errs5 img, .crops img, .dsgrid img, .pair img { border-radius: 4px; border: 0; }
+.cmp .lab { font-family: var(--body); letter-spacing: 0; text-transform: none; }
+.cmp .lab.b { color: #ffe6b0; }
+.cmp .bar, .cmp .bar::after { background: #ffe6b0; }
+
+/* numbers: rows of figures separated by rules, not cards */
+.facts, .tiles, .metrics, .setup, .gread { background: none; border: 0; border-radius: 0; gap: 0 28px; overflow: visible; }
+.facts div, .tile, .metric, .setup div, .gread div { background: none; border: 0; border-top: 1px solid var(--text); border-radius: 0; padding: 12px 0 0; }
+.facts b, .tile b { font-family: var(--display); font-weight: 600; color: var(--text); letter-spacing: -0.01em; font-stretch: normal; }
+.tile b small { color: var(--dim); }
+.tile .k, .setup span, .gread span, .bigread div span, .readout div span, .stepnum, .phase .n, .study .n, .brow .val span, .lctl .lbl span { font: 500 13px var(--body); letter-spacing: 0; text-transform: none; color: var(--dim); }
+.tile.warn b { color: var(--next); }
+.metric em { font-family: var(--body); letter-spacing: 0; text-transform: none; color: var(--ok); }
+.gread b, .bigread div b, .readout div b, .shift .box b { font-family: var(--display); font-weight: 600; font-stretch: normal; }
+.gread em, .shift .box em { font-family: var(--body); }
+.panel, .stage { background: none; border: 0; border-top: 1px solid var(--rim); border-radius: 0; padding: 16px 0 0; }
+.shift .box { border-radius: 0; border: 0; border-top: 1px solid var(--rim); }
+.shift .box.now { border-top: 2px solid var(--text); }
+.phases { gap: 0 28px; }
+.phase { border: 0; border-top: 1px solid var(--rim); border-radius: 0; padding: 12px 0; }
+.chip { border: 0; padding: 0; font: 500 13px var(--body); letter-spacing: 0; text-transform: none; }
+.chip.done { color: var(--ok); } .chip.gpu { color: var(--next); }
+.finding, .finding.warn { border: 0; border-top: 1px solid var(--text); padding: 12px 0 0; }
+.finding.warn { border-top-color: var(--next); }
+.study::before { border-top-color: var(--rim); }
+.study::after { background: var(--void); border-color: var(--dim); }
+.study.hi::after { background: var(--text); border-color: var(--text); }
+.study .res { font-family: var(--body); font-weight: 600; color: var(--text); }
+.formulas div { border-left: 0; padding-left: 0; border-top: 1px solid var(--rim); padding-top: 8px; }
+.formulas b { font-family: var(--body); letter-spacing: 0; text-transform: none; }
+.sw { border-radius: 4px; background: #fff; }
+.pips button { border-radius: 2px; background: var(--rim); }
+.pips button[aria-current="true"] { background: var(--text); }
+.pips button.seen { background: #a9a597; }
+
+/* tables: booktabs */
+table { font: 14px var(--body); font-variant-numeric: tabular-nums; border-top: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); }
+th { font: 600 13px var(--body); color: var(--text); letter-spacing: 0; text-transform: none; border-bottom: 1px solid var(--text); }
+td { border-bottom: 1px solid #ebe8df; }
+tr:last-child td { border-bottom: 0; }
+tr.hl td { color: var(--text); font-weight: 600; background: #f6efe0; }
+td.best { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--glow); text-underline-offset: 3px; }
+tr.grp td { border-top: 1px solid var(--dim); }
+
+/* flowcharts and diagrams on paper */
+.flow .node rect { fill: #fff; stroke: #cfcabd; }
+.flow .node:hover rect, .flow .node:focus-visible rect { stroke: var(--text); }
+.flow .node.on rect { stroke: var(--text); stroke-width: 2; fill: #fbf4e6; }
+.flow text.t { font: 600 14px var(--body); fill: var(--text); }
+.flow text.s { font: 12px var(--body); fill: var(--dim); }
+.flow text.k { font: 600 12px var(--body); fill: var(--glow); letter-spacing: 0; }
+.flow .edge { stroke: #bdb8ab; }
+.archfig { background: #fff; border: 1px solid var(--rim); border-radius: 6px; }
+.krow .kt, .meter .mt { background: #ebe8df; }
+.brow .val { font-family: var(--body); }
+#tip { background: #1b1b1a; border-color: #1b1b1a; font-family: var(--body); }
+#tip b { color: #ffe6b0; }
+.legend2, .key { font-family: var(--body); }
+.matbar div { font-family: var(--body); }
+footer { font: 13px var(--body); border-top-color: var(--rim); }
+@media (max-width: 860px) { section { padding-block: 40px 0; margin-top: 44px; } }
+.lens .eye.l { color: #ff7a85; } .lens .eye.r { color: #5fe3ea; }
+.lens.L { box-shadow: 0 0 0 1.5px #ff5a68; } .lens.R { box-shadow: 0 0 0 1.5px #38d9e2; }
+.hero-head { align-items: start; }
+.brow .name span, .stage li b, .meter b, .krow b, .bline span, .readout div span, .errs figcaption, .errs5 figcaption, .crops figcaption, .quad figcaption, .pair figcaption, .sw span { font-family: var(--body); letter-spacing: 0; text-transform: none; }
+.stage li b { color: var(--text); font-weight: 600; }
+.bline span { color: var(--glow); }
 </style>
 
 <div class="wrap">
@@ -882,6 +1020,7 @@ section > .head h2 { max-width: 22ch; }
   const D = JSON.parse(document.getElementById("demo-data").textContent);
   const $ = (id) => document.getElementById(id);
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const cssEl = (el, n) => getComputedStyle(el).getPropertyValue(n).trim();
   const fmt = (x, d = 1) => Number(x).toFixed(d);
   const fmtMs = (ms) => ms >= 1000 ? fmt(ms / 1000, 1) + " s" : fmt(ms, 0) + " ms";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1088,7 +1227,7 @@ section > .head h2 { max-width: 22ch; }
     // ---- drawing ----
     const tone = (c) => `rgb(${c.map((v) => Math.round(255 * (v / (1 + v)) ** (1 / 2.2))).join(",")})`;
     const tint = (T) => { const m = Math.max(...T, 1e-6); return `rgb(${T.map((v) => Math.round(255 * Math.min(1, v / m * 0.95 + 0.05))).join(",")})`; };
-    const C = { rim: css("--rim"), dim: css("--dim"), glow: css("--glow"), text: css("--text"), left: css("--left") };
+    const C = { rim: cssEl(cv, "--rim"), dim: cssEl(cv, "--dim"), glow: cssEl(cv, "--glow"), text: cssEl(cv, "--text"), left: "#ff5a68" };
     function line(a, b, col, w = 2, dash = null, alpha = 1) {
       g.save(); g.globalAlpha = alpha; g.strokeStyle = col; g.lineWidth = w; if (dash) g.setLineDash(dash);
       g.beginPath(); g.moveTo(X(a[0]), Y(a[1])); g.lineTo(X(b[0]), Y(b[1])); g.stroke(); g.restore();
@@ -1213,7 +1352,7 @@ section > .head h2 { max-width: 22ch; }
     const IPD = 0.063, F = 703, DRAW_IPD = IPD * 3, ZMAX = 3.3, WALL = 3.2, FOV = 20 * Math.PI / 180;
     const S = 168, OX = 280, OY = 600;           // diagram: x right, depth Z up, eyes at the bottom
     const X = (x) => OX + x * S, Y = (z) => OY - z * S;
-    const C = { rim: css("--rim"), dim: css("--dim"), glow: css("--glow"), text: css("--text"), left: css("--left"), right: css("--right"), shell: css("--shell") };
+    const C = { rim: cssEl(cv, "--rim"), dim: cssEl(cv, "--dim"), glow: cssEl(cv, "--glow"), text: cssEl(cv, "--text"), left: "#ff5a68", right: "#38d9e2", shell: cssEl(cv, "--shell") };
     const eyes = [{ x: -DRAW_IPD / 2, real: -IPD / 2, col: C.left, name: "left" }, { x: DRAW_IPD / 2, real: IPD / 2, col: C.right, name: "right" }];
     const obj = { x: 0.18, z: 1.0, r: 0.12 };
     let overlay = false;
@@ -1844,7 +1983,7 @@ section > .head h2 { max-width: 22ch; }
     const W = 1180, nw = 170, nh = 104, y0 = 24, gap = (W - 20 - stages.length * nw) / (stages.length - 1);
     const X = (i) => 10 + i * (nw + gap);
     const red = css("--left"), cyan = css("--right"), glow = css("--glow");
-    let g = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3a3f4b"/></marker></defs>`;
+    let g = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#bdb8ab"/></marker></defs>`;
     for (let i = 0; i < stages.length - 1; i++) {
       const a = X(i) + nw, b = X(i + 1), m = y0 + nh / 2;
       g += `<line class="edge" x1="${a}" y1="${m}" x2="${b - 2}" y2="${m}" marker-end="url(#arr)"/>`
@@ -1859,7 +1998,7 @@ section > .head h2 { max-width: 22ch; }
     // time axis: the frame budget, drawn under the stages that cost time
     if (fx) {
       const ax0 = X(1), ax1 = X(5) + nw, ay = y0 + nh + 52, Tm = (ms) => ax0 + ms / budgetMs * (ax1 - ax0);
-      g += `<rect x="${ax0}" y="${ay}" width="${ax1 - ax0}" height="16" rx="4" fill="#171a21"/>`
+      g += `<rect x="${ax0}" y="${ay}" width="${ax1 - ax0}" height="16" rx="4" fill="#ebe8df"/>`
         + `<rect x="${ax0}" y="${ay}" width="${Tm(fx.render / 2) - ax0}" height="16" fill="${css("--c1")}" rx="4"/>`
         + `<rect x="${Tm(fx.render / 2)}" y="${ay}" width="${Tm(fx.render) - Tm(fx.render / 2)}" height="16" fill="${css("--c2")}"/>`
         + `<rect x="${Tm(fx.render)}" y="${ay}" width="${Tm(fx.total) - Tm(fx.render)}" height="16" fill="${css("--c3")}"/>`
@@ -1908,7 +2047,7 @@ section > .head h2 { max-width: 22ch; }
     // spine arrows along each eye
     for (let i = 1; i < 8; i++) {
       const a = cols[i], b = cols[i + 1]; if (!b.l && b.l !== 0) break;
-      g += `<line x1="${a.x + BW / 2}" y1="${TOP + 14}" x2="${b.x - BW / 2}" y2="${TOP + 14}" stroke="#3a3f4b" stroke-width="1.5"/><line x1="${a.x + BW / 2}" y1="${BOT - 14}" x2="${b.x - BW / 2}" y2="${BOT - 14}" stroke="#3a3f4b" stroke-width="1.5"/>`;
+      g += `<line x1="${a.x + BW / 2}" y1="${TOP + 14}" x2="${b.x - BW / 2}" y2="${TOP + 14}" stroke="#bdb8ab" stroke-width="1.5"/><line x1="${a.x + BW / 2}" y1="${BOT - 14}" x2="${b.x - BW / 2}" y2="${BOT - 14}" stroke="#bdb8ab" stroke-width="1.5"/>`;
     }
     // bridges (drawn under the blocks)
     Object.entries(bridges).forEach(([k, x]) => {
